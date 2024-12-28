@@ -1,0 +1,119 @@
+.lobby {
+  display: grid;
+  gap: var(--gap);
+  padding-top: 24px;
+}
+
+.head {
+  margin-bottom: 0;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 288px;
+  gap: var(--gap);
+}
+
+.about {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: var(--gap);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 8px 12px;
+}
+
+.actions > :global(.hero) {
+  flex: 1;
+  min-height: 70px;
+  padding: 0 24px;
+}
+
+.leave {
+  min-height: 0;
+}
+
+.note {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--soft);
+}
+
+.note:empty {
+  display: none;
+}
+
+.moved {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 16px;
+  min-height: 100%;
+  text-align: center;
+}
+
+.moved p {
+  margin: 0;
+  color: var(--muted);
+}
+
+@media (max-width: 1279px) {
+  .lobby {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .lobby > :not(.columns, .about),
+  .columns > :first-child,
+  .about > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  /* The friends stand beside the rank, and the last matches under both */
+  .columns,
+  .about {
+    display: contents;
+  }
+
+  .about > :first-child {
+    order: 1;
+  }
+}
+
+@media (max-width: 767px) {
+  .lobby {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The button stays at hand while everything else is scrolled */
+@media (max-width: 767px) {
+  .lobby {
+    gap: 14px;
+    padding-top: 16px;
+    padding-bottom: 130px;
+  }
+
+  .actions {
+    position: fixed;
+    inset-inline: 0;
+    bottom: var(--frame-bottom);
+    z-index: 5;
+    padding: 10px 14px;
+    border-top: 1px solid var(--line);
+    background: var(--surface);
+  }
+
+  .actions > :global(.hero) {
+    min-width: 0;
+  }
+
+  .note {
+    order: -1;
+    font-size: 0.9rem;
+    text-align: center;
+  }
+}

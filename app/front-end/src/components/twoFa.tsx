@@ -1,25 +1,23 @@
-import React, { useState, useEffect, Dispatch, SetStateAction } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Modal from 'react-bootstrap/Modal';
 import QRCode from 'react-qr-code';
 import OtpInput from 'react-otp-input';
-import {
-  TbSquareRoundedNumber1Filled,
-  TbSquareRoundedNumber2Filled,
-  TbSquareRoundedNumber3Filled,
-} from 'react-icons/tb';
 import Cookies from 'js-cookie';
-import { Button } from 'react-bootstrap';
-import { ToastContainer, toast } from 'react-toastify';
+import { toast } from 'react-toastify';
+import { serverUnreachable } from '@/utils/notify';
+import showErrors from '@/utils/showErrors';
+import { t } from '@/lib/text';
 
 interface QrCode {
   value?: string;
-  email?: string;
+  /* Proof that the password step of the sign-in succeeded. Not used while setting 2FA up. */
+  token?: string;
   qr: boolean;
-  setPassOTP?: Dispatch<SetStateAction<boolean>>;
+  setPassOTP?: (passed: boolean) => void;
 }
 
-export default function TwoFa({ value = '', email, qr, setPassOTP = () => {} }: QrCode) {
+export default function TwoFa({ value = '', token, qr, setPassOTP = () => {} }: QrCode) {
   const router = useRouter();
   const [otp, setOtp] = useState('');
   const [showModal, setShowModal] = useState(true);
@@ -31,34 +29,39 @@ export default function TwoFa({ value = '', email, qr, setPassOTP = () => {} }: 
           const csrftoken = Cookies.get('csrftoken') || '';
           const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_HOST}/api/two-fa`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrftoken },
-            body: JSON.stringify({ email, otp }),
+            headers: {
+              'Content-Type': 'application/json',
+              'X-CSRFToken': csrftoken,
+              ...(qr && { Authorization: `Bearer ${Cookies.get('access')}` }),
+            },
+            body: JSON.stringify(qr ? { otp } : { two_fa_token: token, otp }),
           });
 
           if (response.ok) {
             if (!qr) {
               const data = await response.json();
               const { access, refresh } = data;
-              toast.success('Successfully signed in!');
+              toast.success(t('auth.welcomeDone'));
               Cookies.set('access', access);
               Cookies.set('refresh', refresh);
-              router.push('/dashboard');
+              router.push('/game');
             } else {
               setPassOTP(true);
-              toast.success('Save changes to enable 2fa !');
+              toast.success(t('auth.codeAccepted'));
               setShowModal(false);
             }
           } else {
-            toast.error('Failed to set up otp');
+            showErrors(await response.json());
+            setOtp('');
           }
         }
       } catch (error) {
-        // console.error(`Error : ${error}`);
+        serverUnreachable();
       }
     };
 
     fetchData();
-  }, [otp, email, router]);
+  }, [otp]);
 
   const handleClose = () => {
     setShowModal(false);
@@ -66,69 +69,48 @@ export default function TwoFa({ value = '', email, qr, setPassOTP = () => {} }: 
   };
 
   return (
-    <>
-      {showModal && (
-        <div
-          className="modal show"
-          style={{
-            display: 'block',
-            position: 'fixed',
-            top: '50%',
-            left: '50%',
-            transform: 'translate(-50%, -50%)',
-            zIndex: '9999',
-            backgroundColor: 'rgba(0, 0, 0, 0.8)',
-          }}
-        >
-          <Modal.Dialog>
-            <Modal.Header style={{ backgroundColor: '#feebeb' }}>
-              <Modal.Title style={{ color: '#111111' }}>Two Factor Authentication</Modal.Title>
-              {qr === true ? <Button variant="close" onClick={handleClose}></Button> : null}
-            </Modal.Header>
-
-            <Modal.Body style={{ backgroundColor: '#161625' }}>
-              <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-                {qr === true ? (
-                  <QRCode value={value || ''} style={{ border: '3px' }} className="border border-danger" />
-                ) : null}
+    <Modal
+      show={showModal}
+      onHide={handleClose}
+      centered
+      backdrop="static"
+      keyboard={qr}
+      aria-labelledby="two-fa-title"
+    >
+      <Modal.Header closeButton={qr} closeVariant="white">
+        <Modal.Title id="two-fa-title" as="h2" className="panel-title">
+          {t('auth.twoFactor')}
+        </Modal.Title>
+      </Modal.Header>
+      <Modal.Body className="p-4">
+        {qr && (
+          <>
+            <p>{t('auth.scan')}</p>
+            <div className="d-flex justify-content-center mb-4">
+              <div className="bg-white p-3 rounded">
+                <QRCode value={value} size={200} />
               </div>
-              <div className="mt-4 mb-4">
-                {qr === true ? (
-                  <p className="mt-2">
-                    <TbSquareRoundedNumber1Filled size={30} color="#feebeb" />
-                    <span style={{ color: '#feebeb' }}>
-                      {' '}
-                      Scan the QR code using any authentication application on your phone (e.g. Google Authenticator,
-                      Duo Mobile, Authy).
-                    </span>
-                  </p>
-                ) : null}
-                <p className="mt-2">
-                  <TbSquareRoundedNumber2Filled size={30} color="#feebeb" />
-                  <span style={{ color: '#feebeb' }}> Enter the 6-digit confirmation code shown on the app:</span>
-                </p>
-              </div>
-              <div className="mt-2 mb-5" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-                <OtpInput
-                  value={otp}
-                  onChange={setOtp}
-                  numInputs={6}
-                  renderSeparator={<span>&nbsp;&nbsp;</span>}
-                  renderInput={(props, index) => <input {...props} id={`otp-input-${index}`} />}
-                  inputStyle={{
-                    width: '50px',
-                    height: '60px',
-                    borderRadius: '6px',
-                    border: '0px',
-                    color: '#FF4755',
-                    backgroundColor: '#2C3143',
-                  }}
-                />
-              </div>
-            </Modal.Body>
-          </Modal.Dialog>
-        </div>
-      )}
-    </>
+            </div>
+          </>
+        )}
+        <p>{t('auth.enterCode')}</p>
+        <OtpInput
+          value={otp}
+          onChange={setOtp}
+          numInputs={6}
+          containerStyle={{ gap: 8, justifyContent: 'center' }}
+          renderInput={(props, index) => (
+            <input
+              {...props}
+              id={`otp-input-${index}`}
+              className="text-input text-center px-0"
+              inputMode="numeric"
+              aria-label={t('auth.digit', { number: index + 1 })}
+            />
+          )}
+          inputStyle={{ width: 46, height: 56, fontSize: '1.4rem', fontWeight: 700 }}
+        />
+      </Modal.Body>
+    </Modal>
   );
 }

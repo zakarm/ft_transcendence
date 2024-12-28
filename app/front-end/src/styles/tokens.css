@@ -1,0 +1,65 @@
+/* Design tokens. Every page and component styles itself from these. See docs/theme.md. */
+:root {
+  /* Ink, slate, chalk, red and jade come from the first version of the game */
+  --bg: #0d0d17;
+  --surface: #161625;
+  --panel-light: #1a1a2a;
+  --surface-2: #212437;
+  --surface-3: #2c3143;
+  --line: #2f3449;
+  --line-strong: #565d7d;
+  --text: #ffebeb;
+  --soft: #d9ced4;
+  --muted: #a9a8bd;
+
+  /* One job each: red acts and marks where you are, jade is winning or online,
+     gold is only for ranks and honors. */
+  --red: #ff4755;
+  --red-hover: #ff7079;
+  --on-red: #1c0508;
+  --red-text: #ff858d;
+  --jade: #27b299;
+  --jade-text: #57d9c1;
+  --gold: #c9a86a;
+  --gold-dim: #66563a;
+  --honor: #f0dba6;
+  --gold-edge: linear-gradient(160deg, var(--honor), var(--gold) 35%, var(--gold-dim) 70%, var(--gold));
+
+  /* Signature shape: the corner where a line ends, at the bottom, is always cut */
+  --cut: 14px;
+  --hexagon: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+
+  /* The way of reading, for what logical properties can't turn around: linear-gradient(var(--to-end), …) and
+     translateX(calc(48px * var(--flip))) */
+  --to-end: 90deg;
+  --flip: 1;
+
+  /* Arabic letters reach higher and lower, so tight lines are looser there: calc(0.8 * var(--tall)) */
+  --tall: 1;
+
+  --radius: 2px;
+  --gap: 20px;
+
+  /* Tektur has no Arabic letters, so those come from Changa */
+  --font: 'Tektur', 'Changa', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Fast cuts: things arrive quickly and settle, and leave faster than they came */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --fast: 0.15s;
+  --base: 0.22s;
+}
+
+:root[dir='rtl'] {
+  --to-end: -90deg;
+  --flip: -1;
+  --tall: 1.35;
+}
+
+/* On every element, because each one may set how deep its own cut is */
+:where(*, ::before, ::after) {
+  --cut-corner: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%);
+}
+
+[dir='rtl'] :where(*, ::before, ::after) {
+  --cut-corner: polygon(0 0, 100% 0, 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
+}

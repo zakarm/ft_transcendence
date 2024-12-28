@@ -1,7 +1,9 @@
 import { SettingsProps, UserInfoTypes } from '@/lib/settings-types/gameSettingsTypes';
 import { toast } from 'react-toastify';
-import { notificationStyle } from '@/components/ToastProvider';
 import Cookies from 'js-cookie';
+import { serverUnreachable } from '@/utils/notify';
+import { fieldName } from '@/utils/showErrors';
+import { t } from '@/lib/text';
 
 function checkData(dataAPI: UserInfoTypes) {
   const shouldExist: UserInfoTypes = {
@@ -14,6 +16,8 @@ function checkData(dataAPI: UserInfoTypes) {
     country: '',
     city: '',
     image_url: '',
+    quote: '',
+    intro: '',
     new_password: '',
     repeat_password: '',
     is_2fa_enabled: false,
@@ -72,30 +76,32 @@ async function getInitialData({
     setOldAccountValues(data);
     setCurrentAccoutValues(data);
   } catch (error) {
-    // console.error(`Error : ${error}`);
+    serverUnreachable();
   }
 }
 
-const validateInput: (currentAccoutValues: SettingsProps['currentAccoutValues']) => boolean = (
+const validateInput = (
   currentAccoutValues: SettingsProps['currentAccoutValues'],
-) => {
+  oldAccountValues: SettingsProps['oldAccountValues'],
+): boolean => {
   const validateEmail: (email: string) => boolean = (email) => {
     const rgx: RegExp = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
     return rgx.test(email) && email.length >= 8;
   };
 
-  const toCheck: string[] = ['first_name', 'last_name', 'nickname'];
+  const toCheck: string[] = ['username', 'display_name', 'first_name', 'last_name'];
   let isValid: boolean = true;
 
   toCheck.map((key) => {
-    if (currentAccoutValues[key] === '') {
-      toast.error(`Invalid input : ${key}`, notificationStyle);
+    // An account can have no name, for example after signing in with GitHub
+    if (currentAccoutValues[key] === '' && oldAccountValues[key] !== '') {
+      toast.error(t('field.empty', { field: fieldName(key) }));
       isValid = false;
     }
   });
 
   if ('email' in currentAccoutValues && !validateEmail(currentAccoutValues['email'] as string)) {
-    toast.error(`Invalid input : ensure email is 8 characters long`, notificationStyle);
+    toast.error(t('field.email'));
     isValid = false;
   }
 
@@ -104,7 +110,7 @@ const validateInput: (currentAccoutValues: SettingsProps['currentAccoutValues'])
     'repeat_password' in currentAccoutValues &&
     currentAccoutValues['new_password'] !== currentAccoutValues['repeat_password']
   ) {
-    toast.error(`Invalid input : password mismatch`, notificationStyle);
+    toast.error(t('settings.passwords'));
     isValid = false;
   }
   return isValid;

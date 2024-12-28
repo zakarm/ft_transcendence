@@ -1,57 +1,39 @@
 'use client';
-import React, { useState, ChangeEvent } from 'react';
-import './NavBar.css';
+import { useState } from 'react';
+import styles from './NavBar.module.css';
 
-interface TournamentProps {
-  options: string[];
-  setChoosenTab?: React.Dispatch<React.SetStateAction<string>>;
+interface Props<Tab extends string> {
+  /** The first one is open at the start. */
+  tabs: readonly Tab[];
+  /** The words on a tab. */
+  label: (tab: Tab) => string;
+  /** How many things wait behind a tab. */
+  counts?: Partial<Record<Tab, number>>;
+  /** The open tab, for a page that also changes it in another way. */
+  open?: Tab;
+  onChange: (tab: Tab) => void;
 }
 
-const NavBar: React.FC<TournamentProps> = ({ options, setChoosenTab = (): void => {} }: TournamentProps) => {
-  const [isSmall, setIsSmall] = useState(window.innerWidth <= 215 * options.length + 250);
-  const [currentOption, setCurrentOption] = useState<string>('');
-
-  window.addEventListener('resize', () => {
-    setIsSmall(window.innerWidth < 215 * options.length + 250);
-  });
+export default function NavBar<Tab extends string>({ tabs, label, counts, open, onChange }: Props<Tab>) {
+  const [chosen, setChosen] = useState<Tab>(tabs[0]);
+  const current = open ?? chosen;
 
   return (
-    <nav className="_nav_bar">
-      {!isSmall ? (
-        <>
-          {options.map((option: any) => (
-            <button
-              className="itim-font"
-              key={option}
-              type="button"
-              onClick={() => {
-                setChoosenTab(option);
-                setCurrentOption(option);
-              }}
-            >
-              {option}
-            </button>
-          ))}
-        </>
-      ) : (
-        <select
-          className="itim-font"
-          id={'tournaments' + options[0]}
-          value={currentOption}
-          onChange={(e: ChangeEvent<HTMLSelectElement>) => {
-            setChoosenTab(e.target.value);
-            setCurrentOption(e.target.value);
+    <nav className={styles.tabs}>
+      {tabs.map((tab) => (
+        <button
+          key={tab}
+          type="button"
+          aria-pressed={tab === current}
+          onClick={() => {
+            onChange(tab);
+            setChosen(tab);
           }}
         >
-          {options.map((option: any) => (
-            <option key={option} value={option}>
-              {option}
-            </option>
-          ))}
-        </select>
-      )}
+          {label(tab)}
+          {!!counts?.[tab] && <b>{counts[tab]}</b>}
+        </button>
+      ))}
     </nav>
   );
-};
-
-export default NavBar;
+}

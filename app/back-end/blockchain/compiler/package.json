@@ -1,0 +1,11 @@
+{
+  "name": "tournament-scores-compiler",
+  "private": true,
+  "description": "Compiles the smart contract. Run it after a change to contracts/TournamentScores.sol.",
+  "scripts": {
+    "build": "node build.js"
+  },
+  "devDependencies": {
+    "solc": "0.8.39"
+  }
+}

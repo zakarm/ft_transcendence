@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e3b0"/><stop offset=".5" stop-color="#c8a96a"/><stop offset="1" stop-color="#7d6635"/></linearGradient>
+    <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d3a4f"/><stop offset="1" stop-color="#0f1724"/></linearGradient>
+  </defs>
+  <polygon points="100.0,4.0 183.1,52.0 183.1,148.0 100.0,196.0 16.9,148.0 16.9,52.0" fill="url(#gold)"/>
+  <polygon points="100.0,11.0 177.1,55.5 177.1,144.5 100.0,189.0 22.9,144.5 22.9,55.5" fill="#0a101b"/>
+  <polygon points="100.0,18.0 171.0,59.0 171.0,141.0 100.0,182.0 29.0,141.0 29.0,59.0" fill="url(#steel)" stroke="#3f4f68" stroke-width="2"/>
+  <path d="M74 78 L98 54 H112 V130 H128 V144 H78 V130 H95 V78 L82 90 Z" fill="url(#gold)"/><path d="M52 104 H66 M134 104 H148" stroke="#ff4655" stroke-width="7"/>
+</svg>

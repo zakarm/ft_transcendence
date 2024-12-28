@@ -1,0 +1,247 @@
+/* Two slabs slam together along one slanted cut. "--lean" is how far the cut leans to each side of the middle. */
+.screen {
+  --lean: 9vw;
+  --half-gap: 5px;
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
+  overflow: hidden;
+  background: var(--text);
+}
+
+.side {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--color);
+}
+
+.plain {
+  --color: var(--surface-2);
+}
+
+.first {
+  clip-path: polygon(
+    0 0,
+    calc(50% + var(--lean) - var(--half-gap)) 0,
+    calc(50% - var(--lean) - var(--half-gap)) 100%,
+    0 100%
+  );
+  animation: from-left 0.45s var(--ease-out);
+}
+
+.second {
+  clip-path: polygon(
+    calc(50% + var(--lean) + var(--half-gap)) 0,
+    100% 0,
+    100% 100%,
+    calc(50% - var(--lean) + var(--half-gap)) 100%
+  );
+  animation: from-right 0.45s var(--ease-out);
+}
+
+.portrait {
+  position: absolute;
+  bottom: 0;
+  width: min(58vw, 97vh);
+  aspect-ratio: 1;
+  object-fit: cover;
+  /* A slow push in, for as long as the screen is there */
+  transform-origin: 50% 40%;
+  animation: push-in 6s var(--ease-out) both;
+}
+
+.first .portrait {
+  left: 24%;
+  translate: -50% 0;
+}
+
+.second .portrait {
+  left: 76%;
+  translate: -50% 0;
+}
+
+/* The painted characters look to the right, so the second one is turned to face the first */
+.second:not(.plain) .portrait {
+  scale: -1 1;
+}
+
+.who {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 120px clamp(20px, 3.5vw, 64px) clamp(24px, 5vh, 56px);
+  background: linear-gradient(transparent, rgb(13 13 23 / 0.86) 62%);
+}
+
+.second .who {
+  flex-direction: row-reverse;
+  text-align: right;
+}
+
+.emblem {
+  --size: clamp(64px, 7vw, 104px);
+}
+
+.text {
+  min-width: 0;
+  max-width: calc(41vw - 118px);
+}
+
+.name {
+  display: block;
+  overflow: hidden;
+  font-size: clamp(1.9rem, 4.6vw, 5.6rem);
+  font-stretch: 75%;
+  font-weight: 900;
+  line-height: calc(0.95 * var(--tall));
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.standing {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+  margin-top: 8px;
+  color: var(--honor);
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.second .standing {
+  justify-content: flex-end;
+}
+
+.versus {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin: 0;
+  color: var(--text);
+  font-size: clamp(5rem, 13vw, 14rem);
+  font-stretch: 75%;
+  font-weight: 900;
+  line-height: calc(0.8 * var(--tall));
+  text-shadow: 0 0 0.35em rgb(13 13 23 / 0.75);
+  translate: -50% -50%;
+  animation: slam 0.35s 0.28s var(--ease-out) both;
+}
+
+.arena {
+  position: absolute;
+  top: clamp(20px, 4vh, 40px);
+  left: 50%;
+  width: max-content;
+  max-width: 90vw;
+  margin: 0;
+  padding: 10px 34px;
+  background: var(--bg);
+  clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 14px 100%, 0 50%);
+  text-align: center;
+  translate: -50% 0;
+}
+
+.arena strong {
+  display: block;
+  font-size: 1.3rem;
+  line-height: 1.2;
+}
+
+.arena span {
+  color: var(--soft);
+  font-size: 0.95rem;
+}
+
+@keyframes from-left {
+  from {
+    transform: translateX(-60%);
+  }
+}
+
+@keyframes from-right {
+  from {
+    transform: translateX(60%);
+  }
+}
+
+@keyframes push-in {
+  to {
+    transform: scale(1.07);
+  }
+}
+
+@keyframes slam {
+  from {
+    opacity: 0;
+    transform: scale(2.2);
+  }
+}
+
+/* On a phone the slabs lie on top of each other */
+@media (max-aspect-ratio: 1/1) {
+  .screen {
+    --lean: 5vh;
+  }
+
+  .first {
+    clip-path: polygon(
+      0 0,
+      100% 0,
+      100% calc(50% - var(--lean) - var(--half-gap)),
+      0 calc(50% + var(--lean) - var(--half-gap))
+    );
+  }
+
+  .second {
+    clip-path: polygon(
+      0 calc(50% + var(--lean) + var(--half-gap)),
+      100% calc(50% - var(--lean) + var(--half-gap)),
+      100% 100%,
+      0 100%
+    );
+  }
+
+  .portrait {
+    width: min(100vw, 48vh);
+  }
+
+  .first .portrait {
+    bottom: calc(50% - var(--lean));
+    left: 50%;
+  }
+
+  .second .portrait {
+    left: 50%;
+  }
+
+  .first .who {
+    bottom: calc(50% - var(--lean));
+    padding-bottom: calc(2 * var(--lean) + 4px);
+  }
+
+  .emblem {
+    --size: 56px;
+  }
+
+  .text {
+    max-width: 62vw;
+  }
+
+  .name {
+    font-size: 2.6rem;
+  }
+
+  .standing {
+    font-size: 1rem;
+  }
+
+  .versus {
+    font-size: 6rem;
+  }
+}

@@ -1,0 +1,135 @@
+:where(.slab) {
+  --from: 63%;
+  --to: 47%;
+}
+
+/* Turned around as a whole where people read from right to left */
+.slab {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  transform: scaleX(var(--flip));
+}
+
+/* The bright edge is the layer below the color */
+.slab::before,
+.fill {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(var(--from) 0, 100% 0, 100% 100%, var(--to) 100%);
+}
+
+.slab::before {
+  content: '';
+  background: var(--text);
+}
+
+.fill {
+  background: var(--scenery, var(--color, var(--surface-3)));
+  translate: 4px 0;
+  transition: background-color var(--base) ease;
+}
+
+.fill img {
+  position: absolute;
+  right: -2.5%;
+  bottom: 0;
+  height: min(97%, 62vw);
+  aspect-ratio: 1;
+  object-fit: cover;
+  animation: step-in 0.35s var(--ease-out);
+}
+
+.photo img {
+  right: 0;
+  height: 100%;
+}
+
+.drained {
+  filter: grayscale(1) brightness(0.62);
+}
+
+@keyframes step-in {
+  from {
+    opacity: 0;
+    transform: translateX(48px);
+  }
+}
+
+/* A whole screen: words on the empty side, a slab on the other */
+.screen {
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden auto;
+  background: var(--bg);
+}
+
+.words {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(16px, 2.7vh, 28px);
+  width: min(100%, 47vw);
+  padding: 28px 16px 28px clamp(20px, 4.4vw, 96px);
+  margin-block: auto;
+}
+
+[dir='rtl'] .words {
+  padding: 28px clamp(20px, 4.4vw, 96px) 28px 16px;
+}
+
+/* Taller than wide: the slab is at the top, and the words begin over its lower end */
+@media (max-aspect-ratio: 1/1) {
+  :where(.slab) {
+    --from: 36%;
+    --to: 22%;
+  }
+
+  .slab {
+    inset: 0 0 auto;
+    height: 50vh;
+  }
+
+  .slab::after {
+    content: '';
+    position: absolute;
+    inset: 55% 0 0;
+    background: linear-gradient(transparent, var(--bg));
+  }
+
+  .fill img {
+    right: -4%;
+    height: min(97%, 92vw);
+  }
+
+  .photo img {
+    height: 100%;
+  }
+
+  .screen .words,
+  [dir='rtl'] .screen .words {
+    --cell: 88px;
+    --value: clamp(1.05rem, 4.4vw, 1.45rem);
+    gap: clamp(12px, 2.4vh, 28px);
+    width: 100%;
+    padding: 22vh clamp(14px, 5vw, 40px) clamp(16px, 4vw, 40px);
+    margin-block: auto 0;
+    background: linear-gradient(transparent 12vh, var(--bg) calc(24vh + 70px));
+  }
+}
+
+/* A phone on its side */
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) {
+  .screen .words,
+  [dir='rtl'] .screen .words {
+    --cell: 88px;
+    --value: 1.1rem;
+    gap: 9px;
+    padding-block: 8px;
+  }
+}

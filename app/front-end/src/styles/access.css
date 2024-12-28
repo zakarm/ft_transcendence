@@ -1,0 +1,131 @@
+/* High contrast, for the player's choice or that of their device: "data-contrast" on the page follows them.
+   Text reaches 7:1 or more on every surface, and everything that can be pressed has an edge. */
+[data-contrast='high'] {
+  --bg: #000;
+  --surface: #000;
+  --panel-light: #000;
+  --surface-2: #141414;
+  --surface-3: #333;
+  --line: #8c8c8c;
+  --line-strong: #fff;
+  --text: #fff;
+  --soft: #fff;
+  --muted: #e6e6e6;
+
+  --red: #ff8a92;
+  --red-hover: #ffb3b8;
+  --on-red: #000;
+  --red-text: #ffb3b8;
+  --jade: #57f0d3;
+  --jade-text: #7ff5df;
+  --gold: #ffd76a;
+  --gold-dim: #ffd76a;
+  --honor: #ffe9a8;
+}
+
+[data-contrast='high'][data-bs-theme='dark'] {
+  --bs-link-color-rgb: 255 179 184;
+  --bs-link-hover-color-rgb: 255 255 255;
+}
+
+/* The page's pictures lie behind words here */
+[data-contrast='high'] main {
+  background-image: none;
+}
+
+/* A second line in black keeps the focus visible on light buttons and pictures */
+[data-contrast='high'] :focus-visible {
+  outline: 3px solid #ffe600;
+  outline-offset: 2px;
+}
+
+[data-contrast='high'] :is(.button, .btn):focus-visible {
+  outline-color: #000;
+  outline-offset: -6px;
+  box-shadow: inset 0 0 0 3px #ffe600;
+}
+
+[data-contrast='high'] :is(.button.quiet, .btn-secondary, .button:disabled):focus-visible {
+  outline-color: #ffe600;
+}
+
+[data-contrast='high'] :is(.button.quiet, .btn-secondary, .button:disabled):not(:focus-visible) {
+  box-shadow: inset 0 0 0 2px var(--line);
+}
+
+[data-contrast='high'] :is(.text-input, .form-control, .form-select) {
+  border-color: var(--line-strong);
+}
+
+[data-contrast='high'] .range {
+  background-image: linear-gradient(var(--line), var(--line));
+}
+
+[data-contrast='high'] .result {
+  border: 1px solid currentcolor;
+  background: var(--bg);
+}
+
+/* Colors that the device chooses, such as the contrast themes of Windows. They take away every background, and with it
+   the frames and buttons that are drawn that way. */
+@media (forced-colors: active) {
+  .panel,
+  .modal-content,
+  .button,
+  .btn,
+  .icon-button,
+  .result {
+    border: 1px solid;
+    clip-path: none;
+  }
+
+  .panel::before,
+  .panel::after,
+  .button.hero::before,
+  .button.hero::after {
+    display: none;
+  }
+
+  .range,
+  .progress,
+  [role='progressbar'],
+  canvas {
+    forced-color-adjust: none;
+  }
+
+  [aria-current]:not([aria-current='false']),
+  [aria-pressed='true'] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
+
+/* Larger text can need a second line */
+[data-text='large'] :is(.button, .btn) {
+  max-width: 100%;
+  padding-block: 4px;
+  white-space: normal;
+  text-align: center;
+}
+
+/* The first thing a keyboard reaches: past the menus, to the page */
+.skip-link {
+  position: fixed;
+  top: 12px;
+  z-index: 2000;
+  inset-inline-start: 12px;
+}
+
+.skip-link:not(:focus) {
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Receives the focus after a change of page, which is no reason to draw a frame around it */
+:is(main, section)[tabindex='-1']:focus {
+  outline: none;
+}

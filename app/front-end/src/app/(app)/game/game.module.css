@@ -1,0 +1,117 @@
+/* Shared by the online, local and tournament match screens */
+.arena {
+  position: relative;
+  display: flex;
+  align-items: center;
+  align-items: safe center;
+  justify-content: center;
+  justify-content: safe center;
+  gap: clamp(16px, 4vw, 56px);
+  height: 100%;
+}
+
+.fill {
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+}
+
+.searching,
+.overlay {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  /* What doesn't fit has to stay within reach of scrolling */
+  justify-content: safe center;
+  gap: 28px;
+  padding: 24px;
+  text-align: center;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: rgb(13 13 23 / 0.82);
+}
+
+.overlayTitle {
+  margin: 0;
+  font-size: clamp(3rem, 2rem + 5vw, 7rem);
+  font-stretch: 75%;
+  font-weight: 900;
+  line-height: calc(0.88 * var(--tall));
+  text-transform: uppercase;
+}
+
+.searching .overlayTitle {
+  animation: breathe 1.8s ease-in-out infinite;
+}
+
+/* Nothing is being waited for */
+.still .overlayTitle {
+  animation: none;
+}
+
+.victory {
+  color: var(--honor);
+}
+
+.defeat {
+  color: var(--red);
+}
+
+.count {
+  margin: 0;
+  color: var(--text);
+  font-size: 5rem;
+  font-stretch: 75%;
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+  line-height: calc(1 * var(--tall));
+}
+
+.note {
+  margin: 0;
+  color: var(--muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+@keyframes breathe {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (max-width: 860px) {
+  .arena {
+    flex-direction: column;
+  }
+}
+
+@media (max-height: 480px) {
+  .searching,
+  .overlay {
+    gap: 14px;
+    padding: 12px 24px;
+  }
+
+  .overlay {
+    overflow-y: auto;
+  }
+
+  .overlayTitle {
+    font-size: 2.6rem;
+  }
+
+  .waiting {
+    --size: 92px;
+  }
+}

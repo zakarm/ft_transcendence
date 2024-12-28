@@ -1,0 +1,39 @@
+name: Front-end checks
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  front-end-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    defaults:
+      run:
+        working-directory: app/front-end
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: app/front-end/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check the types
+        run: npm run tsc
+
+      - name: Compare the languages
+        run: npm run check-text

@@ -1,22 +1,34 @@
 'use client';
-import styles from './styles.module.css';
-import React, { useState } from 'react';
+import AuthLayout from '@/components/authLayout';
+import styles from '@/components/styles/authLayout.module.css';
+import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { FormEvent } from 'react';
 import Cookies from 'js-cookie';
 import { toast } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
+import { serverUnreachable } from '@/utils/notify';
 import Link from 'next/link';
 import SocialAuth from '../../../components/socialAuth';
 import TwoFa from '../../../components/twoFa';
+import showErrors from '@/utils/showErrors';
+import { t } from '@/lib/text';
 
 export default function SignInPage() {
   const router = useRouter();
-  const [twoFaData, setTwoFaData] = useState<{ value: string; email: string }>();
+  const [twoFaToken, setTwoFaToken] = useState<string>('');
+
+  /* A social sign-in comes back here when the account also needs a 2FA code */
+  useEffect(() => {
+    const token = new URLSearchParams(window.location.search).get('two_fa_token');
+    if (token) setTwoFaToken(token);
+  }, []);
+
+  const [isBusy, setIsBusy] = useState(false);
 
   const signInPost = async (event: FormEvent<HTMLFormElement>) => {
     try {
       event.preventDefault();
+      setIsBusy(true);
       const form = new FormData(event.currentTarget);
       const email = form.get('email') as string;
       const password = form.get('password') as string;
@@ -31,104 +43,45 @@ export default function SignInPage() {
       });
       const data = await response.json();
       if (response.ok) {
-        const { access, refresh, is_2fa_enabled, email } = data;
+        const { access, refresh, is_2fa_enabled, two_fa_token } = data;
         if (is_2fa_enabled == 'True') {
-          const { url_code } = data;
-          setTwoFaData({ value: url_code, email });
+          setTwoFaToken(two_fa_token);
         } else {
-          toast.success('Successfully signed in !');
+          toast.success(t('auth.welcomeDone'));
           Cookies.set('access', access, { path: '/' });
           Cookies.set('refresh', refresh, { path: '/' });
-          router.push('/dashboard');
+          router.push('/game');
         }
       } else {
-        const errors = data;
-        for (const key in errors) {
-          if (errors.hasOwnProperty(key)) {
-            errors[key].forEach((errorMessage: string) => {
-              toast.error(`${key}: ${errorMessage}`);
-            });
-          }
-        }
+        showErrors(data);
       }
     } catch (error) {
-      // console.error('No response received from server.');
+      serverUnreachable();
+    } finally {
+      setIsBusy(false);
     }
   };
   return (
-    <div className={`container`}>
-      {twoFaData && <TwoFa value={twoFaData.value} email={twoFaData.email} qr={false} />}
-      <div className={`${styles.flexx}`}>
-        <div className={`${styles.main_card} shadow row`}>
-          <div className={`col-lg-6 ${styles.main_img}`} style={{ position: 'relative', minHeight: '400px' }}>
-            <img
-              loading="eager"
-              src="/assets/images/Backgrounds/pong_background.png"
-              alt="Sign"
-              className={`${styles.main_img}`}
-              style={{
-                width: '100%',
-                height: '100%',
-                objectFit: 'cover',
-                position: 'absolute',
-                top: '0',
-                left: '0',
-              }}
-            />
-          </div>
-          <div className={`col-lg-6 mb-5`}>
-            <div className={`d-flex align-items-center flex-column`}>
-              <div className={`mt-4 mb-4`}>
-                <h1 className={`text-center valo-font`}>VAL-PONG</h1>
-              </div>
-              <form className={`form-group mt-3 mb-3 w-75 ${styles.forml}`} onSubmit={signInPost}>
-                <div className="mb-3">
-                  <input
-                    className={`form-control ${styles.input_class} p-3 mb-3 border-0`}
-                    type="email"
-                    autoComplete="off"
-                    placeholder="Email"
-                    name="email"
-                    required
-                  />
-                </div>
-                <div className="mb-5">
-                  <input
-                    className={`form-control ${styles.input_class} p-3 mb-3 border-0`}
-                    type="password"
-                    autoComplete="off"
-                    placeholder="Password"
-                    name="password"
-                    required
-                  />
-                </div>
-
-                <div className="mb-3 text-center">
-                  <button className={`${styles.sign_btn} w-50`} type="submit">
-                    Sign In
-                  </button>
-                </div>
-                <div className="row p-2 text-center">
-                  <div className="" style={{ fontFamily: 'itim', color: '#565A69' }}>
-                    Don't have an account?{' '}
-                    <Link href="/sign-up" style={{ color: '#FF4755', fontFamily: 'itim' }}>
-                      sign up
-                    </Link>
-                  </div>
-                </div>
-                <div className="row text-start mt-3">
-                  <div style={{ fontFamily: 'itim', color: '#565A69' }}>or sign in with :</div>
-                  <div className="d-flex justify-content-around align-items-center">
-                    <SocialAuth className={`${styles.auth_btn} col-sm-2`} platform="google" />
-                    <SocialAuth className={`${styles.auth_btn} col-sm-2`} platform="github" />
-                    <SocialAuth className={`${styles.auth_btn} col-sm-2`} platform="42" />
-                  </div>
-                </div>
-              </form>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+    <AuthLayout title={t('auth.welcome')} titleEnd={t('auth.welcomeEnd')} character="vireo">
+      {twoFaToken && <TwoFa token={twoFaToken} qr={false} />}
+      <form className={styles.form} onSubmit={signInPost}>
+        <label className="field">
+          <span>{t('field.email_name')}</span>
+          <input className="text-input" type="email" autoComplete="email" name="email" required />
+        </label>
+        <label className="field">
+          <span>{t('field.password')}</span>
+          <input className="text-input" type="password" autoComplete="current-password" name="password" required />
+        </label>
+        <button className="button" type="submit" disabled={isBusy}>
+          {isBusy ? t('auth.signingIn') : t('auth.signIn')}
+        </button>
+      </form>
+      <p className={styles.divider}>{t('auth.orWith')}</p>
+      <SocialAuth />
+      <p className={styles.switch}>
+        {t('auth.newHere')} <Link href="/sign-up">{t('auth.createLink')}</Link>
+      </p>
+    </AuthLayout>
   );
 }

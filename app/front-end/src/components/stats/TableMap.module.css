@@ -1,0 +1,75 @@
+.map {
+  margin: 0;
+}
+
+.table {
+  position: relative;
+  display: grid;
+  gap: 21px;
+  padding: 12px 6px 18px;
+  border: 2px solid var(--muted);
+  background: var(--bg);
+}
+
+/* The net */
+.table::before {
+  content: '';
+  position: absolute;
+  inset: calc(50% - 5px) 0 auto;
+  border-top: 3px dotted var(--muted);
+}
+
+/* The player's paddle */
+.table::after {
+  content: '';
+  position: absolute;
+  bottom: 3px;
+  left: 39%;
+  width: 22%;
+  height: 8px;
+  background: var(--gold);
+}
+
+.table ol {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.table li {
+  display: grid;
+  place-items: center;
+  height: 104px;
+  background: color-mix(in srgb, var(--tone) var(--heat), var(--bg));
+  font-size: 1.1rem;
+  font-weight: 750;
+  text-shadow: 0 0 4px var(--bg);
+}
+
+.past {
+  --tone: var(--red);
+}
+
+.hit {
+  --tone: var(--jade);
+}
+
+.map figcaption {
+  margin-top: 14px;
+}
+
+.map p {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+@media (max-width: 575px) {
+  .table li {
+    height: 80px;
+    font-size: 1rem;
+  }
+}

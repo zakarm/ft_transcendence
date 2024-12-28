@@ -1,0 +1,179 @@
+.layout {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: hidden;
+}
+
+.slab {
+  --from: 56%;
+  --to: 42%;
+}
+
+/* As high as the screen, so that it is in sight beside a long form */
+.table {
+  top: 0;
+  width: 54%;
+  height: 100vh;
+  height: 100dvh;
+}
+
+.content {
+  width: min(46vw, 556px);
+  padding: 40px clamp(16px, 4vw, 56px);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.brand {
+  color: var(--text);
+  font-size: 1.35rem;
+  text-decoration: none;
+}
+
+.title {
+  max-width: 6.2em;
+  margin: 0 0 26px;
+  font-size: clamp(2.8rem, 5vw, 4.4rem);
+  font-stretch: 80%;
+  font-weight: 900;
+  line-height: calc(0.92 * var(--tall));
+  text-transform: uppercase;
+}
+
+.title em {
+  display: block;
+  color: var(--red);
+  font-style: normal;
+}
+
+.form {
+  display: grid;
+  gap: 16px;
+}
+
+.form > button {
+  margin-top: 8px;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 24px 0 16px;
+  color: var(--soft);
+  font-size: 0.95rem;
+}
+
+.divider::before,
+.divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+.social {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 12px;
+}
+
+.social svg {
+  width: 20px;
+  height: 20px;
+}
+
+.social > :disabled {
+  opacity: 0.5;
+}
+
+.missing {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.switch {
+  margin: 28px 0 0;
+  color: var(--muted);
+}
+
+/* Taller than wide, the table is above the form */
+@media (max-aspect-ratio: 1/1) {
+  .layout {
+    align-items: flex-end;
+  }
+
+  .slab {
+    --from: 52%;
+    --to: 30%;
+    height: 44vh;
+  }
+
+  .table {
+    width: 80%;
+    height: 44vh;
+  }
+
+  .content {
+    width: 100%;
+    padding: 36px clamp(16px, 6vw, 48px) 48px;
+    margin-top: 44vh;
+    border-top: 1px solid var(--line);
+    background: var(--bg);
+  }
+}
+
+@media (max-width: 767px) {
+  .layout {
+    align-items: flex-start;
+  }
+
+  /* The table is between the logo and the title, and can be dragged there */
+  .slab {
+    height: 40vh;
+  }
+
+  .table {
+    top: 60px;
+    width: 88%;
+    height: 26vh;
+  }
+
+  .content {
+    padding: 14px 16px 24px;
+    margin: 0;
+    border: 0;
+    background: none;
+    pointer-events: none;
+  }
+
+  .content > * {
+    pointer-events: auto;
+  }
+
+  .head {
+    margin-bottom: 23vh;
+  }
+
+  .pair {
+    gap: 16px 12px;
+  }
+}

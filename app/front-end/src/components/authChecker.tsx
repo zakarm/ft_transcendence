@@ -1,94 +1,84 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import Cookies from 'js-cookie';
-import Spinner from 'react-bootstrap/Spinner';
-import styles from './styles/authChecker.module.css';
-import MainContainer from './mainContainer';
+import { serverUnreachable } from '@/utils/notify';
+import { accessIsAccepted, accessTimeLeft, renewAccess } from '@/lib/session';
+import { clearPageData } from '@/lib/pageData';
+import { rememberTimeZone } from '@/lib/timeZone';
+import { SignedInContext } from '@/lib/signedIn';
 
+/**
+ * Keeps the session going. A token that has not ended opens the page at once, and the back end confirms it in
+ * the background: it checks the token on every request anyway, so a false one never shows anybody's data.
+ */
 const AuthChecker = ({ children }: { children: React.ReactNode }) => {
   const router = useRouter();
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
+  const [signedIn, setSignedIn] = useState(false);
 
   useEffect(() => {
-    const refreshAccessToken = async (refreshToken: string) => {
+    let stopped = false;
+    let timer: ReturnType<typeof setTimeout>;
+
+    const leave = () => {
+      if (stopped) return;
+      setSignedIn(false);
+      router.push('/sign-in');
+    };
+
+    const renew = async () => {
       try {
-        const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_HOST}/api/refresh`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({ refresh: refreshToken }),
-        });
-        if (response.ok) {
-          const data = await response.json();
-          Cookies.set('access', data.access);
-          return data.access;
-        } else {
-          return null;
-        }
+        const renewed = await renewAccess();
+        if (stopped) return;
+        if (!renewed) return leave();
+        setSignedIn(true);
+        planRenewal();
       } catch (error) {
-        // console.error(`Error refreshing token: ${error}`);
-        return null;
+        if (stopped) return;
+        serverUnreachable();
+        // The session may still be good, so try again rather than sign the player out
+        timer = setTimeout(renew, 10_000);
       }
     };
-    const authentication = async () => {
-      try {
-        const access = Cookies.get('access');
-        const csrftoken = Cookies.get('csrftoken') || '';
-        if (access) {
-          const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_HOST}/api/verify`, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'X-CSRFToken': csrftoken,
-            },
-            body: JSON.stringify({ token: access }),
-          });
-          if (response.ok) {
-            setIsAuthenticated(true);
-          } else {
-            if (response.status === 401) {
-              const refresh = Cookies.get('refresh');
-              if (refresh) {
-                const newAccess = await refreshAccessToken(refresh);
-                if (newAccess) {
-                  Cookies.set('access', newAccess, { path: '/' });
-                  setIsAuthenticated(true);
-                } else {
-                  setIsAuthenticated(false);
-                  router.push('/sign-in');
-                }
-              } else {
-                setIsAuthenticated(false);
-                router.push('/sign-in');
-              }
-            }
-          }
-        } else {
-          setIsAuthenticated(false);
-          router.push('/sign-in');
-        }
-      } catch (error: any) {
-        // console.error(`Error : ${error}`);
+
+    const planRenewal = () => {
+      clearTimeout(timer);
+      // Never sooner than 30 seconds, in case the clock of this device is ahead
+      timer = setTimeout(renew, Math.max(accessTimeLeft(), 30_000));
+    };
+
+    // Timers stop while a computer sleeps
+    const onVisible = () => {
+      if (document.visibilityState === 'visible' && accessTimeLeft() === 0) {
+        clearTimeout(timer);
+        renew();
       }
     };
-    authentication();
+
+    if (accessTimeLeft() > 0) {
+      setSignedIn(true);
+      planRenewal();
+      accessIsAccepted()
+        .then((accepted) => {
+          if (!accepted && !stopped) return renew();
+        })
+        // The page says so itself when it can't load
+        .catch(() => {});
+    } else {
+      renew();
+    }
+    document.addEventListener('visibilitychange', onVisible);
+    rememberTimeZone();
+
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', onVisible);
+      clearPageData();
+    };
   }, [router]);
 
-  if (isAuthenticated === null) {
-    return (
-      <MainContainer>
-        <div className={`${styles.spinnerContainer}`}>
-          <Spinner animation="border" variant="danger" />
-          <p className={`${styles.loadingMessage} valo-font`}>LOADING ...</p>
-        </div>
-      </MainContainer>
-    );
-  }
-
-  return isAuthenticated ? <>{children}</> : null;
+  return <SignedInContext.Provider value={signedIn}>{children}</SignedInContext.Provider>;
 };
 
 export default AuthChecker;

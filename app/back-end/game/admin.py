@@ -1,5 +1,6 @@
 from django.contrib import admin
 from .models import (Match,
+                     MatchPlayer,
                      Tournaments,
                      Tournamentsmatches,
                      Achievements,
@@ -16,6 +17,7 @@ class UserAdmin(admin.ModelAdmin):
     fieldsets = ()
 
 admin.site.register(Match, UserAdmin)
+admin.site.register(MatchPlayer)
 admin.site.register(Tournamentsmatches)
 admin.site.register(Tournaments)
 admin.site.register(Achievements)

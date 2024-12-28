@@ -1,0 +1,242 @@
+.table {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+}
+
+/* Everyone's plate is where they sit */
+.players {
+  position: absolute;
+  inset: 16px;
+  z-index: 1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+
+.player {
+  position: absolute;
+  display: grid;
+  gap: 6px;
+  width: clamp(190px, 19vw, 260px);
+}
+
+.ahead {
+  top: 0;
+  left: 50%;
+  translate: -50% 0;
+}
+
+/* Beside the far end, where the table is narrow */
+.left {
+  top: 15%;
+  left: 0;
+}
+
+.right {
+  top: 15%;
+  right: 0;
+}
+
+.me {
+  bottom: 0;
+  left: 0;
+}
+
+.plate {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 0 12px;
+  align-items: center;
+  height: 52px;
+  padding-right: 12px;
+  border-left: 5px solid var(--seat);
+  background: rgb(22 22 37 / 0.92);
+}
+
+.plate strong {
+  align-self: end;
+  font-size: 1.1rem;
+  font-stretch: 75%;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.avatar {
+  grid-row: 1 / 3;
+  width: 52px;
+  height: 52px;
+  object-fit: cover;
+}
+
+.lives {
+  display: flex;
+  gap: 4px;
+  align-self: start;
+  padding-top: 5px;
+}
+
+.lives i {
+  width: 18px;
+  height: 7px;
+  background: var(--surface-3);
+  transform: skewX(-20deg);
+  transition: background 0.3s;
+}
+
+.lives i[data-on] {
+  background: var(--seat);
+}
+
+.place {
+  align-self: start;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.2;
+}
+
+.out .plate {
+  border-color: var(--surface-3);
+}
+
+.out .avatar {
+  filter: grayscale(1) brightness(0.6);
+}
+
+/* Above the plate of the player */
+.rule {
+  position: absolute;
+  inset: 0 auto 56px 0;
+  z-index: 1;
+  width: 275px;
+  pointer-events: none;
+}
+
+/* Not enough room beside the table: the plates move to the top, in the order of the seats */
+@media (max-width: 860px), (max-aspect-ratio: 1/1) {
+  .players {
+    inset: 8px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-content: start;
+    gap: 6px;
+  }
+
+  .player {
+    position: static;
+    width: auto;
+    min-width: 0;
+    translate: none;
+  }
+
+  .me {
+    order: -1;
+  }
+
+  .rule {
+    bottom: 0;
+  }
+
+  .plate {
+    grid-template-columns: minmax(0, 1fr);
+    height: 44px;
+    padding-left: 10px;
+  }
+
+  .avatar {
+    display: none;
+  }
+
+  /* Others' attacks still show as effects on the table */
+  .player:not(.me) > :nth-child(2) {
+    display: none;
+  }
+
+  .me > :nth-child(2) {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+  }
+
+  .canvas {
+    top: 110px;
+  }
+}
+
+/* A phone on its side is short, so the plates get smaller */
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) {
+  .players {
+    inset: 8px;
+    display: block;
+  }
+
+  .player {
+    position: absolute;
+    width: 168px;
+  }
+
+  .ahead {
+    left: 0;
+    translate: none;
+  }
+
+  .left {
+    top: 60px;
+  }
+
+  .right {
+    top: 0;
+  }
+
+  .me {
+    top: 60px;
+    right: 0;
+    bottom: auto;
+    left: auto;
+  }
+
+  .me > :nth-child(2) {
+    position: static;
+  }
+
+  .canvas {
+    top: 0;
+  }
+}
+
+/* Keep the near side of the table, and the player's own plate, above the touch buttons */
+@media (pointer: coarse) {
+  .me {
+    bottom: 104px;
+  }
+
+  .canvas {
+    bottom: 116px;
+  }
+}
+
+/* On a phone on its side, the table has the whole height and the buttons stay beside it */
+@media (pointer: coarse) and (max-height: 480px) and (min-aspect-ratio: 1/1) {
+  .canvas {
+    bottom: 0;
+  }
+
+  .rule {
+    top: 106px;
+    bottom: auto;
+    width: 176px;
+  }
+
+  .rule > p {
+    inset: 0 auto auto 8px;
+    max-width: 168px;
+    margin: 0;
+  }
+}

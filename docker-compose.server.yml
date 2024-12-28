@@ -1,0 +1,36 @@
+# Added to docker-compose.yml when SITE_DOMAIN is set in .env, to put the whole stack on a public server.
+# docs/hosting.md explains it.
+services:
+    caddy:
+        container_name: caddy
+        restart: always
+        image: caddy:2-alpine
+        environment:
+            SITE_DOMAIN: ${SITE_DOMAIN}
+        ports:
+            - '80:80'
+            - '443:443'
+        volumes:
+            - ./services/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+            # The certificates. Let's Encrypt only gives a few new ones each week.
+            - caddydata:/data
+        networks:
+            - ft_transcendence
+
+    # Only Caddy is public
+    nginx:
+        ports: !reset []
+        volumes:
+            - ./services/nginx/server.conf:/etc/nginx/server.d/server.conf:ro
+
+    grafana:
+        environment:
+            - GF_SERVER_ROOT_URL=https://grafana.${SITE_DOMAIN}
+
+    kibana:
+        environment:
+            - SERVER_PUBLICBASEURL=https://kibana.${SITE_DOMAIN}
+
+volumes:
+    caddydata:
+        name: caddydata

@@ -1,21 +1,16 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 
 interface SafeImageProps {
-  src: string;
+  src?: string;
   alt?: string;
+  fallback: string;
 }
 
-const SafeImage: React.FC<SafeImageProps> = ({ src, alt }: SafeImageProps) => {
-  const [isVisible, setIsVisible] = useState(false);
+/** An image that shows the fallback when there is no source or it can't be loaded. */
+const SafeImage: React.FC<SafeImageProps> = ({ src, alt = '', fallback }: SafeImageProps) => {
+  const [broken, setBroken] = useState<string | null>(null);
 
-  useEffect(() => {
-    const img = new Image();
-    img.src = src;
-    img.onload = () => setIsVisible(true);
-    img.onerror = () => setIsVisible(false);
-  }, [src]);
-
-  return <>{isVisible && <img src={src} alt={alt} />}</>;
+  return <img src={src && src !== broken ? src : fallback} alt={alt} onError={() => src && setBroken(src)} />;
 };
 
 export default SafeImage;

@@ -1,0 +1,60 @@
+.bars {
+  display: grid;
+  gap: 13px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.bars li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  row-gap: 6px;
+}
+
+.bars img {
+  grid-row: 1 / 3;
+  width: 32px;
+  height: 32px;
+  margin-inline-end: 11px;
+}
+
+.words {
+  grid-column: 2;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-weight: 650;
+}
+
+.rate {
+  flex: none;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+.rate b {
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 750;
+}
+
+.bar {
+  position: relative;
+  grid-column: 2;
+  height: 8px;
+  background: linear-gradient(var(--jade), var(--jade)) var(--start, left) / var(--part) 100% no-repeat var(--surface-3);
+}
+
+[dir='rtl'] .bar {
+  --start: right;
+}
+
+.bar::after {
+  content: '';
+  position: absolute;
+  inset: -4px auto -4px calc(50% - 1px);
+  width: 2px;
+  background: var(--text);
+}

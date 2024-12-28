@@ -1,0 +1,149 @@
+.header {
+  --panel-fill: linear-gradient(var(--to-end), rgb(13 13 23 / 0.6), rgb(13 13 23 / 0.62)),
+    url('/assets/images/art/arena.jpg') 50% 42% / cover, var(--surface);
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  min-height: 270px;
+  padding: 32px 34px;
+}
+
+.crest {
+  --size: 178px;
+}
+
+.identity {
+  flex: 1;
+  min-width: 0;
+}
+
+.identity p {
+  margin: 6px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.name {
+  margin-bottom: 10px;
+  font-size: clamp(2.8rem, 5.4vw, 4.8rem);
+  overflow-wrap: anywhere;
+}
+
+.identity .quiet {
+  color: var(--muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.small {
+  gap: 20px;
+  min-height: 116px;
+  padding: 18px 28px;
+}
+
+.small .crest {
+  --size: 70px;
+}
+
+.small .name {
+  margin: 0;
+  font-size: clamp(2.1rem, 3.6vw, 2.9rem);
+}
+
+.rank {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+}
+
+.rank strong {
+  display: block;
+  font-size: 1.5rem;
+  font-stretch: 75%;
+  font-weight: 850;
+  line-height: calc(1.15 * var(--tall));
+  text-transform: uppercase;
+}
+
+.emblem {
+  --size: 72px;
+}
+
+@media (max-width: 1439px) {
+  .name {
+    font-size: clamp(2.8rem, 3.6vw, 4.8rem);
+  }
+}
+
+@media (max-width: 1279px) {
+  .header {
+    gap: 26px;
+    padding: 28px;
+  }
+
+  .crest {
+    --size: 150px;
+  }
+}
+
+@media (max-width: 1023px) {
+  .header:not(.small) {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 767px) {
+  .header {
+    gap: 18px;
+    min-height: 0;
+    padding: 24px 20px;
+  }
+
+  .crest {
+    --size: 104px;
+  }
+
+  .actions {
+    gap: 8px;
+  }
+
+  .actions :global(.button) {
+    padding: 0 16px;
+  }
+
+  .small {
+    gap: 14px;
+    padding: 16px 20px;
+  }
+
+  .small .crest {
+    --size: 56px;
+  }
+
+  .emblem {
+    --size: 56px;
+  }
+
+  .rank strong + span {
+    display: none;
+  }
+
+  .rank {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .rank strong {
+    font-size: 1rem;
+  }
+
+  [data-text='large'] .small .rank {
+    display: none;
+  }
+}

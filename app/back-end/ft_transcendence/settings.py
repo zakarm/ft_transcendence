@@ -14,6 +14,13 @@ from pathlib import Path
 import os
 from datetime import timedelta
 
+from corsheaders.defaults import default_headers
+from django.core.management.utils import get_random_secret_key
+
+from .services import CURRENT, SERVICES, get_database_user, get_password_variable
+from .vault import load_secrets
+
+load_secrets()
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -23,7 +30,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/4.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-kj%z$u^$&m@k7^21u$5=89d)p97szonm!ming@k!spzixi*2zb'
+# Without DJANGO_SECRET_KEY a random key is used, so sessions end when the server restarts.
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY') or get_random_secret_key()
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = False
@@ -42,6 +50,13 @@ INSTALLED_APPS = [
     "chat.apps.ChatConfig",
     "game.apps.GameConfig",
     "compu_ai.apps.CompuAiConfig",
+    "stats.apps.StatsConfig",
+    "hockey.apps.HockeyConfig",
+    "privacy.apps.PrivacyConfig",
+    "party.apps.PartyConfig",
+    "guests.apps.GuestsConfig",
+    "career.apps.CareerConfig",
+    "blockchain.apps.BlockchainConfig",
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
@@ -57,8 +72,10 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     "django_prometheus.middleware.PrometheusBeforeMiddleware",
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "corsheaders.middleware.CorsMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
@@ -73,7 +90,7 @@ ROOT_URLCONF = 'ft_transcendence.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [BASE_DIR / 'ft_transcendence' / 'templates'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -96,10 +113,12 @@ DATABASES = {
         'ENGINE': 'django_prometheus.db.backends.postgresql',
         # 'ENGINE': 'django.db.backends.postgresql',
         'NAME': os.environ.get('POSTGRES_DB'),
-        'USER': os.environ.get('POSTGRES_USER'),
+        # A separate service has its own database user, who can only write to its own tables.
+        'USER': get_database_user(CURRENT) if CURRENT else os.environ.get('POSTGRES_USER'),
         'HOST': os.environ.get('POSTGRES_HOST'),
-        'PASSWORD': os.environ.get('POSTGRES_PASSWORD'),
+        'PASSWORD': os.environ.get(get_password_variable(CURRENT) if CURRENT else 'POSTGRES_PASSWORD'),
         'PORT': os.environ.get('POSTGRES_PORT'),
+        'OPTIONS': {'sslmode': os.environ.get('POSTGRES_SSLMODE', 'prefer')},
     }
 }
 
@@ -114,8 +133,8 @@ REST_FRAMEWORK = {
 }
 
 SIMPLE_JWT = {
-    "ACCESS_TOKEN_LIFETIME": timedelta(days=30),
-    "REFRESH_TOKEN_LIFETIME": timedelta(days=1),
+    "ACCESS_TOKEN_LIFETIME": timedelta(days=1),
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=30),
     "ROTATE_REFRESH_TOKENS": False,
     "BLACKLIST_AFTER_ROTATION": False,
     "UPDATE_LAST_LOGIN": False,
@@ -183,6 +202,12 @@ AUTH_USER_MODEL = 'authentication.User'
 
 LANGUAGE_CODE = 'en-us'
 
+# The languages of the front end, which keeps the player's choice in this cookie (src/lib/languages.ts). Without the
+# cookie, the browser's languages decide. After a change of a message: manage.py makemessages -a, then compilemessages.
+LANGUAGES = [('en', 'English'), ('fr', 'Français'), ('ar', 'العربية')]
+LANGUAGE_COOKIE_NAME = 'language'
+LOCALE_PATHS = [BASE_DIR / 'locale']
+
 TIME_ZONE = 'Etc/GMT-1'
 
 USE_I18N = True
@@ -194,25 +219,44 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/4.2/howto/static-files/
 
 STATIC_URL = '/static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/4.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-ALLOWED_HOSTS = [os.environ.get("HOST_IP"), "back-end"]
+HOST_IP = os.environ.get('HOST_IP')
+FRONTEND_HOST = os.environ.get('FRONTEND_HOST')
+# Set by Render on every web service.
+RENDER_EXTERNAL_HOSTNAME = os.environ.get('RENDER_EXTERNAL_HOSTNAME')
 
-CSRF_TRUSTED_ORIGINS = [f"https://{os.environ.get("HOST_IP")}", f"http://localhost:9090", f"http://{os.environ.get('HOST_IP')}:9090"]
+ALLOWED_HOSTS = [host for host in (HOST_IP, RENDER_EXTERNAL_HOSTNAME, "back-end") if host]
+if CURRENT:
+    # What the services call each other.
+    ALLOWED_HOSTS += SERVICES
+
+# Shows a service that a request comes from another one, see calls.py.
+INTERNAL_TOKEN = os.environ.get('INTERNAL_TOKEN')
+
+# The platform's proxy terminates TLS and sets this header.
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+
+TRUSTED_ORIGINS = ["http://localhost:9090"]
+if HOST_IP:
+    TRUSTED_ORIGINS += [f"https://{HOST_IP}", f"http://{HOST_IP}:9090"]
+if RENDER_EXTERNAL_HOSTNAME:
+    TRUSTED_ORIGINS.append(f"https://{RENDER_EXTERNAL_HOSTNAME}")
+if FRONTEND_HOST:
+    TRUSTED_ORIGINS.append(FRONTEND_HOST.rstrip('/'))
+
+CSRF_TRUSTED_ORIGINS = TRUSTED_ORIGINS
 
 CORS_ALLOW_ALL_ORIGINS = False
 
-CORS_ALLOWED_ORIGINS = [
-    f"https://{os.environ.get('HOST_IP')}",
-    f"http://localhost:9090",
-    f"http://{os.environ.get('HOST_IP')}:9090",
-]
+CORS_ALLOWED_ORIGINS = TRUSTED_ORIGINS
 
-CORS_ALLOW_HEADERS = ["*"]
+CORS_ALLOW_HEADERS = default_headers
 
 CORS_ALLOW_METHODS = [
     'DELETE',
@@ -227,17 +271,29 @@ CORS_ALLOW_CREDENTIALS = True
 
 ASGI_APPLICATION = 'ft_transcendence.asgi.application'
 
-CHANNEL_LAYERS = {
-    # "default": {
-    #     "BACKEND": "channels.layers.InMemoryChannelLayer",
-    # },
-    "default": {
+# Live matches are kept in the memory of the process that runs the games service, so there is only
+# ever one of it. Game updates therefore stay in memory too: about 60 a second would only slow down on a
+# trip through Redis. Everything else, such as chat and notifications, uses the default layer.
+IN_MEMORY_LAYER = {"BACKEND": "channels.layers.InMemoryChannelLayer"}
+
+if os.environ.get('CHANNEL_LAYER') == 'memory':
+    DEFAULT_LAYER = IN_MEMORY_LAYER
+else:
+    DEFAULT_LAYER = {
         "BACKEND": "channels_redis.core.RedisChannelLayer",
         "CONFIG": {
-            "hosts": [("redis", 6379)],
+            # Recent redis clients give up on a read after 5 seconds, which is exactly
+            # how long channels_redis waits for a message, so idle sockets were dropped.
+            "hosts": [
+                {
+                    "address": os.environ.get('REDIS_URL', 'redis://redis:6379'),
+                    "socket_timeout": 30,
+                }
+            ],
         },
-    },
-}
+    }
+
+CHANNEL_LAYERS = {"default": DEFAULT_LAYER, "game": IN_MEMORY_LAYER}
 
 SPECTACULAR_SETTINGS = {
     'TITLE': 'ft_transcendence',
@@ -245,8 +301,6 @@ SPECTACULAR_SETTINGS = {
     'VERSION': '1.0.0',
     # Add more settings as needed
 }
-
-FRONTEND_HOST = os.environ.get('FRONTEND_HOST')
 
 GOOGLE_REDIRECT_URI = os.environ.get('GOOGLE_REDIRECT_URI')
 GOOGLE_CLIENT_ID=os.environ.get('GOOGLE_CLIENT_ID')
@@ -261,3 +315,13 @@ FORTYTWO_CLIENT_SECRET = os.environ.get('FORTYTWO_CLIENT_SECRET')
 FORTYTWO_REDIRECT_URI = os.environ.get('FORTYTWO_REDIRECT_URI')
 
 PROMETHEUS_EXPORT_MIGRATIONS = os.environ.get("PROMETHEUS_EXPORT_MIGRATIONS", False)
+
+METRICS_ENABLED = os.environ.get('METRICS_ENABLED', 'true').lower() == 'true'
+# When it is set, /metrics only answers requests that send it as a bearer token. Public deployments
+# need it, because the page has no login.
+METRICS_TOKEN = os.environ.get('METRICS_TOKEN')
+
+# Finished tournaments are copied to a contract on an Ethereum test network. Without these two,
+# nothing is. The key is that of a wallet, and must be kept secret.
+BLOCKCHAIN_RPC_URL = os.environ.get('BLOCKCHAIN_RPC_URL')
+BLOCKCHAIN_PRIVATE_KEY = os.environ.get('BLOCKCHAIN_PRIVATE_KEY')

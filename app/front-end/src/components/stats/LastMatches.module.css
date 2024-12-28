@@ -1,0 +1,97 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.up {
+  color: var(--jade-text);
+}
+
+.chart {
+  /* The longest bar, and room for the score at its end */
+  --bar: 54px;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.chart li {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 90px;
+}
+
+.chart a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.half {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  height: calc(var(--bar) + 24px);
+}
+
+.half:first-child {
+  justify-content: flex-end;
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.half b {
+  font-size: 0.88rem;
+  font-stretch: 85%;
+  font-weight: 650;
+  line-height: 24px;
+}
+
+.half i {
+  /* A short bar keeps its shape */
+  --cut: min(5px, var(--bar) * var(--part) * 0.4);
+  width: min(27px, 60%);
+  height: max(4px, var(--bar) * var(--part));
+}
+
+.won i {
+  background: var(--jade);
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% 100%, 0 100%, 0 var(--cut));
+}
+
+.lost i {
+  background: var(--red);
+  clip-path: var(--cut-corner);
+}
+
+.chart a:hover i {
+  filter: brightness(1.2);
+}
+
+.chart img {
+  width: min(30px, 88%);
+  height: auto;
+  aspect-ratio: 1;
+  margin-top: 8px;
+}
+
+/* Taller bars, in place of the scores and faces */
+.compact {
+  --bar: 96px;
+}
+
+.compact .half {
+  height: calc(var(--bar) + 4px);
+}
+
+@media (max-width: 575px) {
+  .half b {
+    font-size: 0.8rem;
+    font-stretch: 75%;
+  }
+}

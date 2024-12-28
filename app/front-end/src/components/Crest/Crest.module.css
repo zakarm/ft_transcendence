@@ -1,0 +1,70 @@
+/* A player's portrait in a hexagon. "--size" is its width. ":where" lets any page set its own. */
+:where(.crest) {
+  --size: 168px;
+  --edge: linear-gradient(160deg, var(--line-strong), var(--line));
+}
+
+.crest {
+  position: relative;
+  display: block;
+  flex: none;
+  width: var(--size);
+  height: calc(var(--size) * 1.12);
+}
+
+.gold {
+  --edge: var(--gold-edge);
+}
+
+/* The dark ring between the edge and the portrait */
+.crest::before,
+.crest::after,
+.crest img {
+  position: absolute;
+  clip-path: var(--hexagon);
+}
+
+.crest::before,
+.crest::after {
+  content: '';
+  inset: 0;
+  background: var(--edge);
+}
+
+.crest::after {
+  inset: calc(var(--size) * 0.018);
+  background: var(--bg);
+}
+
+.crest img {
+  inset: calc(var(--size) * 0.045);
+  z-index: 1;
+  width: calc(100% - var(--size) * 0.09);
+  height: calc(100% - var(--size) * 0.09);
+  object-fit: cover;
+}
+
+/* The level sits on a pointed plate over the lower tip */
+.level {
+  position: absolute;
+  bottom: -8px;
+  left: 50%;
+  z-index: 2;
+  min-width: 68px;
+  padding: 5px 18px 4px;
+  background: var(--edge);
+  clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 12px 100%, 0 50%);
+  font-size: 1.15rem;
+  line-height: 1.2;
+  text-align: center;
+  transform: translateX(-50%);
+}
+
+.level::before {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  background: var(--bg);
+  clip-path: inherit;
+}

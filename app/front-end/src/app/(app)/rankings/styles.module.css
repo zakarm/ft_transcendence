@@ -1,0 +1,366 @@
+.head {
+  margin-bottom: 10px;
+}
+
+.tabs {
+  margin-bottom: 26px;
+}
+
+.podium {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: var(--gap);
+  padding: 0;
+  margin: 0 0 var(--gap);
+  list-style: none;
+}
+
+/* First place stands in the middle, and higher */
+.place1 {
+  order: 2;
+}
+
+.podium .place1 {
+  padding-block: 44px 28px;
+}
+
+.place2 {
+  order: 1;
+}
+
+.place3 {
+  order: 3;
+}
+
+.podium a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 20px;
+  color: var(--text);
+  text-align: center;
+  text-decoration: none;
+}
+
+.crest {
+  --size: 126px;
+}
+
+.place1 .crest {
+  --size: 158px;
+}
+
+.podium strong {
+  max-width: 100%;
+  margin-top: 16px;
+  font-size: 1.9rem;
+  font-stretch: 75%;
+  font-weight: 850;
+  line-height: calc(1.1 * var(--tall));
+  text-transform: uppercase;
+}
+
+.podium .place1 strong {
+  font-size: 2.3rem;
+}
+
+.podium a:hover strong {
+  color: var(--red-text);
+}
+
+.place {
+  position: absolute;
+  top: 18px;
+  inset-inline-start: 20px;
+  font-size: 3rem;
+  font-stretch: 75%;
+  font-weight: 850;
+  line-height: 1;
+}
+
+.place1 .place {
+  top: 24px;
+  inset-inline-start: 24px;
+  font-size: 4rem;
+}
+
+.emblem {
+  --size: 44px;
+  position: absolute;
+  top: 22px;
+  inset-inline-end: 22px;
+}
+
+.place1 .emblem {
+  --size: 64px;
+}
+
+.standing {
+  font-weight: 650;
+}
+
+.record {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.table {
+  width: 100%;
+  margin-top: 16px;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.table th {
+  padding: 0 10px 10px;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-align: start;
+}
+
+.table td {
+  padding: 8px 10px;
+  border-top: 1px solid var(--line);
+}
+
+.rank {
+  width: 74px;
+  font-size: 1.2rem;
+  font-weight: 750;
+}
+
+.player {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 260px;
+  color: var(--text);
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.player img {
+  display: block;
+  width: 36px;
+  height: 36px;
+}
+
+.player:hover {
+  color: var(--red-text);
+}
+
+.online {
+  position: relative;
+}
+
+.online::after {
+  content: '';
+  position: absolute;
+  inset-inline-end: -1px;
+  bottom: 0;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  background: var(--jade);
+}
+
+.tier {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--honor);
+}
+
+.small {
+  --size: 28px;
+}
+
+.value {
+  font-weight: 650;
+}
+
+/* The share as a number, and as a bar of the same length */
+.rate {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-weight: 650;
+}
+
+.rate::after {
+  content: '';
+  flex: 0 1 130px;
+  height: 8px;
+  background: linear-gradient(var(--to-end), var(--jade) var(--part), var(--surface-3) 0);
+}
+
+.mine td {
+  border-color: rgb(255 71 85 / 0.4);
+  background: rgb(255 71 85 / 0.14);
+}
+
+.mine .rank {
+  box-shadow: inset calc(3px * var(--flip)) 0 var(--red);
+}
+
+.records {
+  display: grid;
+  gap: var(--gap);
+}
+
+.feats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
+  gap: 14px;
+  padding: 0;
+  margin: 18px 0 0;
+  list-style: none;
+}
+
+.feats li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 94px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.feats img {
+  display: block;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.feats div {
+  display: grid;
+  min-width: 0;
+  color: var(--soft);
+  font-size: 0.9rem;
+}
+
+.feats div a,
+.feats strong {
+  justify-self: start;
+  color: var(--text);
+  font-size: 1.3rem;
+  font-weight: 750;
+  line-height: calc(1.25 * var(--tall));
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 5px;
+}
+
+.feats .feat {
+  color: var(--muted);
+}
+
+.note {
+  margin: 16px 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+@media (max-width: 1023px) {
+  .widest {
+    display: none;
+  }
+
+  .crest {
+    --size: 104px;
+  }
+
+  .place1 .crest {
+    --size: 126px;
+  }
+
+  .podium li {
+    padding-inline: 14px;
+  }
+}
+
+@media (max-width: 640px) {
+  .head {
+    justify-content: flex-end;
+  }
+
+  .podium {
+    gap: 8px;
+  }
+
+  .podium li {
+    padding: 14px 6px;
+  }
+
+  .podium .place1 {
+    padding-block: 30px 18px;
+  }
+
+  .podium a {
+    padding-top: 22px;
+  }
+
+  .crest {
+    --size: 64px;
+  }
+
+  .place1 .crest {
+    --size: 76px;
+  }
+
+  .podium strong,
+  .podium .place1 strong {
+    margin-top: 10px;
+    font-size: 1.15rem;
+  }
+
+  .place,
+  .place1 .place {
+    top: 12px;
+    inset-inline-start: 12px;
+    font-size: 1.7rem;
+  }
+
+  .emblem,
+  .record,
+  .wide {
+    display: none;
+  }
+
+  .standing {
+    font-size: 0.82rem;
+    font-stretch: 75%;
+    line-height: calc(1.25 * var(--tall));
+  }
+
+  .table th,
+  .table td {
+    padding-inline: 6px;
+  }
+
+  .rank {
+    width: 44px;
+  }
+
+  .player {
+    max-width: 36vw;
+  }
+
+  [data-text='large'] .player {
+    max-width: 30vw;
+  }
+
+  [data-text='large'] .table :is(th, td) {
+    padding-inline: 4px;
+    font-stretch: 75%;
+  }
+
+  .rate::after {
+    display: none;
+  }
+}

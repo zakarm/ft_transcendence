@@ -1,0 +1,113 @@
+.screen {
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  background: rgb(13 13 23 / 0.88);
+  animation: fade var(--base) var(--ease-out);
+}
+
+.medal {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: min(420px, 92vw);
+  aspect-ratio: 200 / 224;
+  animation: arrive 0.4s var(--ease-out);
+}
+
+/* The court behind the table, cut to the medal */
+.medal::before {
+  content: '';
+  position: absolute;
+  inset: 5.5%;
+  z-index: -1;
+  background:
+    url('/assets/images/art/court.svg') center / 240% no-repeat,
+    linear-gradient(var(--surface-2), var(--surface));
+  clip-path: var(--hexagon);
+}
+
+.ring {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke-width: 5;
+}
+
+.ring path:first-child {
+  stroke: var(--surface-3);
+}
+
+/* Runs out together with the time to answer */
+.ring path:last-child {
+  stroke: var(--gold);
+  stroke-dasharray: 1;
+  transition:
+    stroke-dashoffset 0.1s linear,
+    stroke var(--base) ease;
+}
+
+.accepted .ring path:last-child {
+  stroke: var(--jade);
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(2.2rem, 11vw, 3.2rem);
+  font-stretch: 75%;
+  font-weight: 900;
+  line-height: calc(0.9 * var(--tall));
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.seconds {
+  margin: 0;
+  color: var(--honor);
+  font-size: 2.6rem;
+  font-stretch: 75%;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: calc(1 * var(--tall));
+}
+
+.accepted .seconds {
+  color: var(--jade-text);
+}
+
+/* As tall as the button it replaces */
+.wait {
+  display: grid;
+  place-items: center;
+  min-height: 64px;
+  margin: 0;
+  color: var(--soft);
+}
+
+.decline:disabled {
+  visibility: hidden;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: scale(1.18);
+  }
+}

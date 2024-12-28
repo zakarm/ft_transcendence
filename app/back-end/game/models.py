@@ -1,26 +1,55 @@
 from django.db import models
 
+from .engine.arsenal import STYLES
+
 
 class Match(models.Model):
+    """A finished match of any game. Its players are in MatchPlayer.
+
+    The user, score and tackle columns below only hold ranked Pong matches between two players. The
+    statistics, ranks and achievements read them.
+    """
+
     match_id = models.AutoField(primary_key=True)
+    # The database fills these in too, so a server that runs older code can still save matches.
+    game = models.CharField(max_length=20, default="pong", db_default="pong")
+    mode = models.CharField(max_length=20, default="online", db_default="online")
+    # What the game kept about the match, such as its longest rally and the story of each point.
+    summary = models.JSONField(
+        default=dict, db_default=models.Value({}, models.JSONField()), blank=True
+    )
+    # Empty for matches played before these were recorded, here and in MatchPlayer.
+    ended_by = models.CharField(
+        max_length=10, choices=[("score", "Score"), ("forfeit", "Forfeit")], blank=True, null=True
+    )
+    level = models.CharField(max_length=10, blank=True, null=True)  # Of the computer.
+    ball_speed = models.FloatField(blank=True, null=True)  # At a serve, in units a second.
+    seconds_played = models.FloatField(blank=True, null=True)  # Without pauses.
+    # Ids of engine/arsenal.py. Empty for matches played before there was a choice.
+    arena = models.CharField(max_length=20, blank=True, null=True)
+    style = models.CharField(max_length=10, blank=True, null=True)
     user_one = models.ForeignKey(
         "authentication.User",
         models.DO_NOTHING,
+        blank=True,
+        null=True,
         db_column="user_one",
         related_name="match_user_one_set",
     )
     user_two = models.ForeignKey(
         "authentication.User",
         models.DO_NOTHING,
+        blank=True,
+        null=True,
         db_column="user_two",
         related_name="match_user_two_set",
     )
-    score_user_one = models.IntegerField()
-    score_user_two = models.IntegerField()
+    score_user_one = models.IntegerField(default=0)
+    score_user_two = models.IntegerField(default=0)
     match_start = models.DateTimeField()
     match_end = models.DateTimeField()
-    tackle_user_one = models.IntegerField()
-    tackle_user_two = models.IntegerField()
+    tackle_user_one = models.IntegerField(default=0)
+    tackle_user_two = models.IntegerField(default=0)
 
     class Meta:
         db_table = "Matches"
@@ -33,12 +62,50 @@ class Match(models.Model):
         return None
 
     def get_match_result(self, player):
-        winner = self.get_winner()
-        if winner is None:
+        # Compares ids, so that listing matches doesn't load both players of each one.
+        if self.score_user_one == self.score_user_two:
             return "Draw"
-        elif winner == player:
-            return "WIN"
-        return "LOSS"
+        first_won = self.score_user_one > self.score_user_two
+        winner_id = self.user_one_id if first_won else self.user_two_id
+        return "WIN" if winner_id == player.id else "LOSS"
+
+
+class MatchPlayer(models.Model):
+    """One seat of a finished match, played by a person or the computer."""
+
+    match = models.ForeignKey(Match, models.CASCADE, related_name="players")
+    seat = models.PositiveSmallIntegerField()
+    user = models.ForeignKey(
+        "authentication.User",
+        models.SET_NULL,
+        blank=True,
+        null=True,
+        related_name="match_seats",
+    )
+    name = models.CharField(max_length=30)
+    is_computer = models.BooleanField(default=False)
+    score = models.IntegerField(default=0)
+    hits = models.IntegerField(default=0)
+    is_winner = models.BooleanField(default=False)
+    top_ball_speed = models.FloatField(blank=True, null=True)  # Of the balls they sent back.
+    paddle_distance = models.FloatField(blank=True, null=True)
+    pauses = models.PositiveSmallIntegerField(blank=True, null=True)
+    disconnects = models.PositiveSmallIntegerField(blank=True, null=True)
+    experience_gained = models.IntegerField(blank=True, null=True)  # Only in ranked matches.
+    level_after = models.FloatField(blank=True, null=True)
+    # Five counts each, from the player's left hand to their right: where on their paddle they hit
+    # the ball, and where on their side they let it through.
+    hit_zones = models.JSONField(blank=True, null=True)
+    conceded_zones = models.JSONField(blank=True, null=True)
+    # Only in the arcade style: who they played as, and how often they used an attack or got an orb.
+    character = models.CharField(max_length=20, blank=True, null=True)
+    attacks = models.PositiveSmallIntegerField(blank=True, null=True)
+    orbs = models.PositiveSmallIntegerField(blank=True, null=True)
+
+    class Meta:
+        db_table = "MatchPlayers"
+        ordering = ("seat",)
+        unique_together = (("match", "seat"),)
 
 
 class Tournaments(models.Model):
@@ -47,8 +114,21 @@ class Tournaments(models.Model):
     tournament_start = models.DateTimeField()
     tournament_end = models.DateTimeField(blank=True, null=True)
     crated_by_me = models.BooleanField(default=False)
+    created_by = models.ForeignKey(
+        "authentication.User",
+        models.SET_NULL,
+        blank=True,
+        null=True,
+        related_name="created_tournaments",
+    )
     image_url = models.URLField(max_length=350)
     game_difficulty = models.IntegerField(default=1)
+    style = models.CharField(
+        max_length=10,
+        choices=[(style, style.capitalize()) for style in STYLES],
+        default="arcade",
+        db_default="arcade",
+    )
     participantsJoined = models.IntegerField(default=0)
 
     class Meta:

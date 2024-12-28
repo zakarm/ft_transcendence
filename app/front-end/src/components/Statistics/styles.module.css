@@ -1,0 +1,565 @@
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  margin: var(--gap) 0;
+}
+
+.filters {
+  display: flex;
+  gap: 10px;
+}
+
+.filters select {
+  width: auto;
+  min-width: 150px;
+  height: 40px;
+}
+
+.stale {
+  opacity: 0.5;
+  transition: opacity var(--fast) ease;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--gap);
+}
+
+.full,
+.summary,
+.rivals {
+  grid-column: 1 / -1;
+}
+
+.span8 {
+  grid-column: span 8;
+}
+
+.span7 {
+  grid-column: span 7;
+}
+
+.span6 {
+  grid-column: span 6;
+}
+
+.span5 {
+  grid-column: span 5;
+}
+
+.span4 {
+  grid-column: span 4;
+}
+
+/* Panels in one row end at the same height, and a chart sits at the foot of its panel */
+.fill {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.aside {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.legend {
+  margin: 14px 0 0;
+}
+
+.chart {
+  position: relative;
+  flex: 1;
+  min-height: 236px;
+}
+
+/* The win rate, and what is behind it */
+.summary {
+  display: flex;
+  align-items: center;
+  gap: 16px 34px;
+  padding: 26px 28px;
+}
+
+.rate h2 {
+  margin: 0;
+  color: var(--muted);
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.rate p {
+  margin: 0;
+  font-size: 5.2rem;
+  font-stretch: 86%;
+  font-weight: 850;
+  line-height: calc(0.98 * var(--tall));
+}
+
+.rate span {
+  color: var(--jade-text);
+  font-weight: 650;
+}
+
+.breakdown {
+  flex: 1;
+  min-width: 0;
+}
+
+.split {
+  display: flex;
+  gap: 3px;
+}
+
+.split span {
+  flex: 1 0 auto;
+  min-width: 0;
+  padding: 3px 10px;
+  color: var(--bg);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.wonPart {
+  background: var(--jade);
+}
+
+.lostPart {
+  background: var(--red);
+}
+
+.totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+  gap: 12px 20px;
+  margin: 18px 0 0;
+}
+
+.totals dt {
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+.totals dd {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 750;
+}
+
+/* A player's best, each beside whom it was against */
+.records {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.records li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px;
+  background: var(--bg);
+}
+
+.records li:hover {
+  background: var(--surface-2);
+}
+
+.records a {
+  display: grid;
+  min-width: 0;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.records a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.records a span {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.records b {
+  font-size: 1.35rem;
+  font-weight: 750;
+  line-height: calc(1.15 * var(--tall));
+}
+
+.records small {
+  overflow: hidden;
+  font-size: 0.9rem;
+  text-overflow: ellipsis;
+}
+
+.shape {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  align-items: center;
+  gap: 28px;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.table thead th {
+  padding: 0 10px 10px;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.table tbody :is(td, th) {
+  padding: 11px 10px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.table tbody th {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.table tbody .strong {
+  color: var(--text);
+  font-size: 1.1rem;
+  font-weight: 750;
+}
+
+.table :is(td, th):not(:first-child) {
+  text-align: end;
+  white-space: nowrap;
+}
+
+.characters {
+  display: grid;
+  gap: 12px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.characters li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 76px;
+  padding-inline-end: 14px;
+  overflow: hidden;
+  background: linear-gradient(var(--to-end), color-mix(in srgb, var(--tone) 66%, transparent), transparent 46%)
+    var(--bg);
+}
+
+.characters li > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+
+.characters b {
+  font-size: 1.15rem;
+  font-weight: 750;
+}
+
+.characters small {
+  display: block;
+  color: var(--soft);
+  font-size: 0.88rem;
+}
+
+.amount {
+  min-width: 56px;
+  text-align: end;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+}
+
+.tiles > div {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  gap: 4px;
+  padding: 14px;
+  background: var(--bg);
+}
+
+.tiles dt {
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+.tiles dd {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 750;
+}
+
+.gauge {
+  display: block;
+  height: 8px;
+  margin-top: 10px;
+  background: var(--surface-3);
+}
+
+.gauge::before {
+  content: '';
+  display: block;
+  width: var(--part);
+  height: 100%;
+  background: var(--jade);
+}
+
+/* Those who stand out, in front of the color of the character they play as */
+.rivals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: var(--gap);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.rivals li {
+  --cut: 18px;
+  --slab: polygon(62% 0, 100% 0, 100% 100%, 42% 100%);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  height: 196px;
+  background: var(--surface);
+  clip-path: var(--cut-corner);
+}
+
+[dir='rtl'] .rivals li {
+  --slab: polygon(0 0, 38% 0, 58% 100%, 0 100%);
+}
+
+.rivals li::before,
+.rivals li::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: var(--text);
+  clip-path: var(--slab);
+}
+
+.rivals li::after {
+  inset-inline: 3px -3px;
+  z-index: -1;
+  background: var(--tone, var(--surface-3));
+}
+
+.portrait {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  height: 100%;
+  aspect-ratio: 0.92;
+  object-fit: cover;
+  object-position: 50% 0;
+  mask-image: linear-gradient(calc(-1 * var(--to-end)), #000 60%, transparent 92%);
+}
+
+.rivals a {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 18px;
+  color: var(--soft);
+  text-decoration: none;
+}
+
+.rivals a > :first-child {
+  font-weight: 650;
+}
+
+.rivals strong {
+  max-width: 52%;
+  color: var(--text);
+  font-size: 2.2rem;
+  font-stretch: 75%;
+  font-weight: 850;
+  line-height: calc(1.15 * var(--tall));
+  text-transform: uppercase;
+}
+
+.rivals a:hover strong {
+  color: var(--red-text);
+}
+
+.rivals a:focus-visible {
+  outline-offset: -4px;
+}
+
+.player {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 220px;
+  color: var(--text);
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.player:hover {
+  color: var(--red-text);
+}
+
+.player img {
+  width: 34px;
+  height: 34px;
+}
+
+/* Losses run one way from the middle and wins the other */
+.opponents {
+  table-layout: fixed;
+}
+
+.opponents th:first-child {
+  width: 22%;
+}
+
+.opponents .lostHead,
+.opponents .lostCell {
+  padding-inline-end: 1px;
+}
+
+.opponents .wonHead {
+  padding-inline-start: 1px;
+}
+
+.opponents .wonCell {
+  padding-inline-start: 1px;
+}
+
+.opponents tbody tr > .lostCell,
+.opponents tbody tr > .wonCell {
+  color: var(--text);
+  font-weight: 750;
+}
+
+.lostBar,
+.wonBar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lostBar {
+  justify-content: flex-end;
+}
+
+.wonBar {
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+}
+
+.lostBar::after,
+.wonBar::after {
+  content: '';
+  flex: 0 1 var(--part);
+  height: 14px;
+  background: var(--red);
+}
+
+.wonBar::after {
+  background: var(--jade);
+}
+
+.opponents tbody .lostCell,
+.opponents tbody .wonCell {
+  padding-block: 0;
+}
+
+.opponents .wonHead:nth-child(3) {
+  text-align: start;
+}
+
+@media (max-width: 1279px) {
+  .grid > * {
+    grid-column: 1 / -1;
+  }
+
+  .records {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .shape {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+}
+
+@media (max-width: 767px) {
+  .wide {
+    display: none;
+  }
+
+  .opponents th:first-child {
+    width: 38%;
+  }
+
+  .rivals li {
+    height: 128px;
+  }
+
+  .shape,
+  .records {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .summary {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .rate p {
+    font-size: 4rem;
+  }
+
+  .filters {
+    width: 100%;
+  }
+
+  .filters select {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .player {
+    gap: 8px;
+  }
+
+  .amount {
+    min-width: 42px;
+  }
+
+  .characters li {
+    gap: 8px;
+  }
+}

@@ -1,0 +1,107 @@
+/* Gold-edged champion card. The edge is the padding around the inner panel. */
+.card {
+  --cut: 26px;
+  flex: none;
+  width: min(290px, 74vw);
+  padding: 2px;
+  background: var(--gold-edge);
+  clip-path: var(--cut-corner);
+  text-align: start;
+}
+
+.inner {
+  background: var(--surface);
+  clip-path: var(--cut-corner);
+}
+
+.winner {
+  padding: 4px;
+}
+
+.left {
+  animation: from-left 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.right {
+  animation: from-right 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.inner img {
+  display: block;
+  width: 100%;
+  height: clamp(150px, 34vh, 300px);
+  object-fit: cover;
+}
+
+.info {
+  padding: 18px 20px 22px;
+}
+
+.info h2 {
+  margin: 0;
+  font-size: 2.2rem;
+  font-stretch: 75%;
+  font-weight: 850;
+  line-height: calc(0.95 * var(--tall));
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.info dl {
+  margin: 14px 0 0;
+}
+
+.info dl div {
+  display: flex;
+  justify-content: space-between;
+  padding: 5px 0;
+  border-top: 1px solid var(--line);
+}
+
+.info dt {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.info dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+@keyframes from-left {
+  from {
+    opacity: 0;
+    transform: translateX(calc(-60px * var(--flip)));
+  }
+}
+
+@keyframes from-right {
+  from {
+    opacity: 0;
+    transform: translateX(calc(60px * var(--flip)));
+  }
+}
+
+@media (max-width: 860px) {
+  .left,
+  .right {
+    width: min(340px, 88vw);
+  }
+
+  .left .inner,
+  .right .inner {
+    display: flex;
+    align-items: center;
+  }
+
+  .left img,
+  .right img {
+    width: 110px;
+    height: 140px;
+  }
+
+  .left dl,
+  .right dl {
+    display: none;
+  }
+}

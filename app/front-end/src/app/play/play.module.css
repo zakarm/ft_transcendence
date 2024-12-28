@@ -1,0 +1,77 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 56px;
+  padding: 0 clamp(12px, 3vw, 32px);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.brand {
+  color: var(--text);
+  font-size: 1.2rem;
+  text-decoration: none;
+}
+
+.keys {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.keys kbd {
+  padding: 2px 8px;
+  border: 1px solid var(--muted);
+  border-radius: 2px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-family: var(--font);
+}
+
+.keys kbd:not(:first-child) {
+  margin-inline-start: 14px;
+}
+
+.keys kbd:nth-child(2) {
+  margin-inline-start: 0;
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.main {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+@media (max-width: 767px) {
+  .language,
+  .keys {
+    display: none;
+  }
+}
+
+/* A phone on its side needs the height for the table */
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) {
+  .header {
+    display: none;
+  }
+}

@@ -1,0 +1,11 @@
+.tabs {
+  margin-top: var(--gap);
+  border-bottom: 1px solid var(--line);
+}
+
+@media (max-width: 575px) {
+  .tabs a {
+    padding: 0 10px;
+    font-size: 0.92rem;
+  }
+}

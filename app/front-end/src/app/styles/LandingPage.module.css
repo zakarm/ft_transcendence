@@ -1,140 +1,226 @@
-@import url('https://fonts.googleapis.com/css2?family=Itim&display=swap');
-
-.container {
-  height: 100vh;
+.page {
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
   overflow: hidden;
-  background-color: black;
+  background:
+    linear-gradient(var(--to-end), rgb(13 13 23 / 0.96) 18%, rgb(13 13 23 / 0.6) 62%, rgb(13 13 23 / 0.4)),
+    linear-gradient(0deg, var(--bg), transparent 40%),
+    url('/assets/images/art/arena.jpg') 62% 50% / cover no-repeat var(--bg);
 }
 
-.threeScene {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 0;
-}
-
-.content {
-  position: absolute;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  color: #fff;
-  text-align: center;
-  bottom: 20%;
-}
-
-.title {
-  font-size: 5rem;
-  text-shadow: 2px 2px 10px rgba(255, 0, 0, 0.7);
-  margin-bottom: 1rem;
-  animation: titleAnimation 2s ease-in-out;
-}
-
-.subtitle {
-  margin-bottom: 2rem;
-}
-
-.subtitleText {
-  font-size: 1.5rem;
-  color: #ff4755;
-  text-shadow: 1px 1px 5px rgba(255, 255, 255, 0.5);
-}
-
-.buttonContainer {
-  display: flex;
-  gap: 2rem;
-  margin-top: 2rem;
-  flex-direction: row;
-}
-
-.button {
-  padding: 1rem 2rem;
-  font-size: 1.5rem;
-  color: #fff;
-  background-color: #ff4755;
-  border: none;
-  border-radius: 25px;
-  cursor: pointer;
-  transition:
-    background-color 0.3s ease,
-    transform 0.3s ease,
-    box-shadow 0.3s ease;
-  text-decoration: none;
-  display: inline-block;
+.header,
+.footer {
   position: relative;
-  overflow: hidden;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px clamp(16px, 3.4vw, 64px);
 }
 
-.button::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(255, 255, 255, 0.2);
-  opacity: 0;
-  transition: opacity 0.3s ease;
+.header {
+  font-size: 1.45rem;
 }
 
-.button:hover::before {
-  opacity: 1;
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
-.button:hover {
-  background-color: #ff7878;
-  transform: scale(1.1);
-  box-shadow: 0px 4px 15px rgba(255, 71, 85, 0.5);
+.slab {
+  --from: 62%;
+  --to: 46%;
 }
 
-@keyframes titleAnimation {
-  0% {
-    opacity: 0;
-    transform: translateY(-50px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
+.scene {
+  inset-block: 0;
+  width: 50%;
 }
 
-.valo-font {
-  font-family: 'Itim', sans-serif;
+.hero {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  padding: 24px clamp(16px, 3.4vw, 64px) clamp(16px, 4vh, 48px);
+  /* The table can be dragged beside the words */
+  pointer-events: none;
+}
+
+.copy {
+  pointer-events: auto;
+  max-width: 47vw;
+}
+
+.headline {
+  margin: 0;
+  font-size: clamp(4rem, min(9.6vw, 20vh), 12rem);
+  font-stretch: 75%;
+  font-weight: 900;
+  line-height: calc(0.88 * var(--tall));
+  text-transform: uppercase;
+}
+
+:global([dir='rtl']) .headline {
+  font-size: clamp(3rem, min(7.4vw, 14vh), 9rem);
+}
+
+.headline em {
+  color: var(--red);
+  font-style: normal;
+}
+
+.lead {
+  max-width: 36ch;
+  margin: 24px 0;
+  color: var(--soft);
+  font-size: 1.15rem;
+  line-height: 1.55;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.cta {
+  min-height: 64px;
+  padding: 0 28px;
+}
+
+.free {
+  margin: 14px 0 0;
+  color: var(--muted);
 }
 
 .footer {
-  position: absolute;
-  bottom: 10px;
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-direction: column;
-  z-index: 1;
-  font-family: 'Itim';
+  justify-content: flex-start;
+  gap: 4px 24px;
+  max-width: 47vw;
+  color: var(--muted);
+  font-size: 0.9rem;
 }
 
-.copyright {
-  color: #fff;
-  margin-bottom: 0.5rem;
-  font-size: 1rem;
+.footer a {
+  color: var(--muted);
 }
 
-.githubLink {
-  color: #ff4755;
-  text-decoration: none;
-  font-size: 1.2rem;
-  transition: color 0.3s ease;
+.footer a:hover {
+  color: var(--text);
 }
 
-.githubLink:hover {
-  color: #ff7878;
+/* Taller than wide: the character stands above the words */
+@media (max-aspect-ratio: 1/1) {
+  .slab {
+    --from: 46%;
+    --to: 14%;
+    top: 0;
+    height: 56vh;
+  }
+
+  .scene {
+    inset-block: 56px auto;
+    width: 88%;
+    height: 36vh;
+  }
+
+  .page {
+    background: var(--bg);
+  }
+
+  .hero {
+    padding-top: 26vh;
+  }
+
+  .copy {
+    max-width: none;
+  }
+
+  .headline {
+    font-size: clamp(3.4rem, 17vw, 9rem);
+  }
+
+  :global([dir='rtl']) .headline {
+    font-size: clamp(2.6rem, 13vw, 7rem);
+  }
+
+  .footer {
+    max-width: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .header {
+    padding-block: 10px;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface);
+    font-size: 1.2rem;
+  }
+
+  .tools {
+    gap: 2px;
+  }
+
+  /* The icon says enough here */
+  .language,
+  .language + svg {
+    display: none;
+  }
+
+  .lead {
+    margin: 16px 0;
+    font-size: 1rem;
+    line-height: 1.45;
+  }
+
+  .actions > :global(.button) {
+    width: 100%;
+  }
+}
+
+/* The logo says enough where the name has no room, which in the longer languages is on most phones */
+@media (max-width: 359px) {
+  .name {
+    display: none;
+  }
+}
+
+@media (max-width: 440px) {
+  :global(html:not([lang='en'])) .name {
+    display: none;
+  }
+}
+
+/* A phone on its side */
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) {
+  .header {
+    padding-block: 8px;
+  }
+
+  .hero {
+    padding-block: 4px 12px;
+  }
+
+  .lead {
+    margin: 10px 0;
+    font-size: 0.95rem;
+    line-height: 1.35;
+  }
+
+  .actions > :global(.button) {
+    min-height: 48px;
+    padding: 0 26px;
+    font-size: 1.05rem;
+  }
+
+  .free {
+    display: none;
+  }
 }

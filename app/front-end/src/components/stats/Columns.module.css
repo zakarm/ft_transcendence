@@ -1,0 +1,56 @@
+.columns {
+  --height: 170px;
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.columns li {
+  flex: 1 1 0;
+  min-width: 0;
+  text-align: center;
+}
+
+.plot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: calc(var(--height) + 24px);
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.plot b {
+  font-size: 0.9rem;
+  line-height: 24px;
+  white-space: nowrap;
+}
+
+.plot i {
+  --cut: min(5px, var(--height) * var(--part) * 0.4);
+  width: min(34px, 62%);
+  height: max(3px, var(--height) * var(--part));
+  background: var(--jade);
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% 100%, 0 100%, 0 var(--cut));
+}
+
+.lost .plot i {
+  background: var(--red);
+}
+
+.columns li:hover i {
+  filter: brightness(1.2);
+}
+
+.name {
+  display: flex;
+  justify-content: center;
+  height: 1.5em;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}

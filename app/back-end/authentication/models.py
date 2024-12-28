@@ -5,6 +5,7 @@ from django.contrib.auth.models import (
     AbstractBaseUser,
     BaseUserManager,
 )
+from django.utils.translation import gettext_lazy
 
 
 class UserManager(BaseUserManager):
@@ -28,14 +29,20 @@ class UserManager(BaseUserManager):
         return self.create_user(email, password, **extra_fields)
 
 only_alphabet_validator = RegexValidator(
-    regex=r"^[a-zA-Z]*$", message="Only alphabetic characters are allowed."
+    regex=r"^[a-zA-Z]*$", message=gettext_lazy("Only alphabetic characters are allowed.")
 )
 
 reg_validator = RegexValidator(
     regex="^[a-zA-Z0-9_ ]*$",
-    message="Username or display name can only contain alphanumeric characters and underscores.",
+    message=gettext_lazy(
+        "Username or display name can only contain alphanumeric characters and underscores."
+    ),
     code="invalid_username",
 )
+
+# Accounts that were deleted, but whose matches other players still have. No real address ends like this.
+DELETED_EMAIL_DOMAIN = "deleted.invalid"
+
 
 class User(AbstractBaseUser, PermissionsMixin):
     dft_img = "/assets/images/gameProfiles/default_profile.png"
@@ -83,9 +90,16 @@ class User(AbstractBaseUser, PermissionsMixin):
     is_superuser = models.BooleanField(default=False)
     is_2fa_enabled = models.BooleanField(default=False)
     two_fa_secret_key = models.CharField(max_length=200, blank=True, null=True)
+    # Wrong 2FA codes and confirmation passwords, see confirmation.py
+    failed_checks = models.PositiveSmallIntegerField(default=0, db_default=0)
+    locked_until = models.DateTimeField(blank=True, null=True)
 
     objects = UserManager()
     USERNAME_FIELD = "email"
 
     class Meta:
         db_table = "authentication_users"
+
+    @property
+    def is_deleted(self):
+        return not self.is_active and self.email.endswith(f"@{DELETED_EMAIL_DOMAIN}")

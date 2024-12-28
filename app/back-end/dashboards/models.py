@@ -23,7 +23,7 @@ class Friendship(models.Model):
 class Notification(models.Model):
     notification_id = models.AutoField(primary_key=True)
     user = models.ForeignKey("authentication.User", models.DO_NOTHING, db_column="user")
-    image_url = models.CharField(max_length=200)
+    image_url = models.CharField(max_length=350, blank=True, default="")
     message = models.CharField(max_length=200)
     title = models.CharField(max_length=50)
     link = models.CharField(max_length=200)

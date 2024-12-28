@@ -1,0 +1,95 @@
+.loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  grid-column: 1 / -1;
+  gap: 18px;
+  min-height: 200px;
+  padding: 24px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.loader p {
+  max-width: 36ch;
+  margin: 0;
+}
+
+.page {
+  min-height: 70vh;
+}
+
+.fullscreen {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.table {
+  display: flex;
+  align-items: center;
+  width: 112px;
+  height: 48px;
+  background: linear-gradient(var(--line), var(--line)) center / 1px 100% no-repeat;
+}
+
+.left,
+.right {
+  flex: none;
+  width: 5px;
+  height: 22px;
+}
+
+.left {
+  background: var(--red);
+  animation: paddle 1.2s ease-in-out infinite;
+}
+
+.right {
+  background: var(--jade);
+  animation: paddle 1.2s ease-in-out -0.6s infinite;
+}
+
+/* The track moves the ball across and the ball itself moves up and down */
+.track {
+  flex: 1;
+  margin-inline-end: 10px;
+  animation: across 0.6s linear infinite alternate;
+}
+
+.ball {
+  display: block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--text);
+  animation: rise 1.2s ease-in-out infinite;
+}
+
+@keyframes across {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes rise {
+  0%,
+  100% {
+    transform: translateY(-10px);
+  }
+
+  50% {
+    transform: translateY(10px);
+  }
+}
+
+@keyframes paddle {
+  0%,
+  100% {
+    transform: translateY(-10px);
+  }
+
+  50% {
+    transform: translateY(10px);
+  }
+}

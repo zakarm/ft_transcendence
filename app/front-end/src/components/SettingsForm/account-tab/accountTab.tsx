@@ -1,138 +1,86 @@
-import styles from '@/app/settings/styles.module.css';
-import CountriesAndCities from '../countries-cities/countriesAndCities';
+import dynamic from 'next/dynamic';
 import { ChangeEvent, useContext } from 'react';
-import { FormContext, SettingsProps } from '../form-components/formContext';
-import { GetInput, Props } from '../form-components/input';
 import { toast } from 'react-toastify';
+import Crest from '@/components/Crest/Crest';
+import styles from '@/components/SettingsForm/Settings.module.css';
+import { t } from '@/lib/text';
+import { FormContext, SettingsProps } from '../form-components/formContext';
+import { GetInput } from '../form-components/input';
 
-function GenerateInputFields() {
-  const { oldAccountValues } = useContext<SettingsProps>(FormContext);
-
-    const inputProps = [
-        {
-            inputId: 'first_name',
-            labelText: 'First Name',
-            inputType: 'text',
-            placeholder: oldAccountValues['first_name'],
-            inputLength: 30,
-        },
-        {
-            inputId: 'last_name',
-            labelText: 'Last Name',
-            inputType: 'text',
-            placeholder: oldAccountValues['last_name'],
-            inputLength: 30,
-        },
-        {
-            inputId: 'display_name',
-            labelText: 'Display Name',
-            inputType: 'text',
-            placeholder: oldAccountValues['display_name'],
-            inputLength: 30,
-        },
-        {
-            inputId: 'username',
-            labelText: 'Username',
-            inputType: 'text',
-            placeholder: oldAccountValues['username'],
-            inputLength: 30,
-        },
-        {
-            inputId: 'email',
-            labelText: 'Email',
-            // inputType: 'email',
-            placeholder: oldAccountValues['email'],
-            inputLength: 55,
-        },
-    ];
-
-  return (
+// The list of every city weighs more than all the rest of the page, so it comes after it
+const CountriesAndCities = dynamic(() => import('../countries-cities/countriesAndCities'), {
+  ssr: false,
+  loading: () => (
     <>
-      {inputProps.map(({ inputId, labelText, placeholder, inputLength, inputType }: Props) => {
-        return (
-          <div key={inputId}>
-            <GetInput
-              className="p-0 m-0 mt-4 row justify-content-center itim-font"
-              inputType={inputType}
-              inputId={inputId}
-              labelText={labelText}
-              placeholder={placeholder}
-              inputLength={inputLength}
-            ></GetInput>
-          </div>
-        );
-      })}
-      <CountriesAndCities
-        className="p-0 m-0 mt-4 row justify-content-center"
-        labelText1="Country"
-        labelText2="City"
-      ></CountriesAndCities>
+      {(['country', 'city'] as const).map((name) => (
+        <div className="field" key={name}>
+          <span>{t(`field.${name}`)}</span>
+          <select className="text-input" aria-label={t(`field.${name}`)} disabled />
+        </div>
+      ))}
     </>
-  );
-}
+  ),
+});
+
+const imageTypes = ['image/gif', 'image/jpeg', 'image/png', 'image/webp'];
 
 function AccountTab() {
-  const { updateField, currentAccoutValues } = useContext<SettingsProps>(FormContext);
+  const { updateField, currentAccoutValues, oldAccountValues } = useContext<SettingsProps>(FormContext);
 
-  const handleImageError = (event: ChangeEvent<HTMLImageElement>) => {
-    event.target.src = '/assets/images/gameProfiles/default_profile.png';
+  const readPicture = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    if (!imageTypes.includes(file.type)) {
+      toast.warn(t('field.image'));
+      return;
+    }
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      if (typeof reader.result === 'string') updateField('image_url', reader.result);
+    };
+    reader.readAsDataURL(file);
   };
+
+  const input = (inputId: string, labelText: string, inputLength = 30) => (
+    <GetInput
+      inputId={inputId}
+      labelText={labelText}
+      inputLength={inputLength}
+      placeholder={oldAccountValues[inputId]}
+    />
+  );
+
   return (
     <>
-      <fieldset className="col-12 col-xxl-6 p-0 m-0 d-flex justify-content-center align-items-center h-100">
-        <div className={`${styles.image_container}`}>
-          <label htmlFor="file_input" className={`${styles.image_container}`}>
-            <img
-              id={`profile_pic`}
-              src={`${currentAccoutValues['image_url'] ?? '/assets/images/gameProfiles/default_profile.png'}`}
-              alt="profile"
-              className={`${styles.profilePic}`}
-              onError={handleImageError}
-            />
-            <img src="/assets/images/icons/Camera.png" alt="camera" className={`${styles.camera}`} />
-          </label>
+      <div className={styles.picture}>
+        <Crest src={currentAccoutValues['image_url'] as string} gold={false} className={styles.crest} />
+        <div>
+          <p id="picture-note">{t('settings.pictureNote')}</p>
           <input
             type="file"
-            className="d-none"
-            accept="image/*"
+            className="visually-hidden"
+            accept={imageTypes.join(',')}
             id="file_input"
-            onChange={(e: ChangeEvent<HTMLInputElement>) => {
-              const files: FileList | null = e.target.files;
-
-              if (files && files.length > 0) {
-                const reader = new FileReader();
-                const validImageTypes = [
-                  'image/gif',
-                  'image/jpeg',
-                  'image/png',
-                  'image/webp',
-                  'image/svg',
-                  'image/jpg',
-                  'image/webp',
-                ];
-                if (validImageTypes.includes(files[0].type)) {
-                  reader.readAsDataURL(files[0]);
-                  reader.onloadend = () => {
-                    if (reader.result && typeof reader.result === 'string') {
-                      updateField('image_url', reader.result);
-                    }
-                  };
-                } else {
-                  toast.warn('the file is not an image');
-                }
-              }
-            }}
+            aria-describedby="picture-note"
+            onChange={readPicture}
           />
+          <label htmlFor="file_input" className="button quiet small">
+            {t('settings.changePicture')}
+          </label>
         </div>
-      </fieldset>
-      <fieldset className="col-12 col-xxl-6 p-0 m-0 d-flex justify-content-center align-items-center">
-        <div className="row ">
-          <GenerateInputFields />
-        </div>
-      </fieldset>
+      </div>
+      <div className={styles.fields}>
+        {input('username', t('field.username'))}
+        {input('display_name', t('field.display_name'))}
+        {input('first_name', t('field.first_name'))}
+        {input('last_name', t('field.last_name'))}
+        <CountriesAndCities />
+        <div className={styles.row}>{input('email', t('field.email_name'), 55)}</div>
+        {input('quote', t('settings.quote'), 25)}
+        {input('intro', t('settings.intro'), 45)}
+      </div>
     </>
   );
 }
 
 export default AccountTab;
-export { GetInput };

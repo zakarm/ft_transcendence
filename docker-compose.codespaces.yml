@@ -1,0 +1,32 @@
+# Added to docker-compose.yml inside GitHub Codespaces, which gives every port its own public address.
+# docs/hosting.md explains it.
+services:
+    caddy:
+        container_name: caddy
+        restart: always
+        image: caddy:2-alpine
+        environment:
+            GAME_DOMAIN: ${CODESPACE_NAME}-8000.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN}
+            GRAFANA_DOMAIN: ${CODESPACE_NAME}-8001.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN}
+            KIBANA_DOMAIN: ${CODESPACE_NAME}-8002.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN}
+            PROMETHEUS_DOMAIN: ${CODESPACE_NAME}-8003.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN}
+        ports:
+            - '127.0.0.1:8000-8005:8000-8005'
+        volumes:
+            - ./services/caddy/codespaces.Caddyfile:/etc/caddy/Caddyfile:ro
+        networks:
+            - ft_transcendence
+
+    # Only Caddy is public
+    nginx:
+        ports: !reset []
+        volumes:
+            - ./services/nginx/server.conf:/etc/nginx/server.d/server.conf:ro
+
+    grafana:
+        environment:
+            - GF_SERVER_ROOT_URL=https://${CODESPACE_NAME}-8001.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN}
+
+    kibana:
+        environment:
+            - SERVER_PUBLICBASEURL=https://${CODESPACE_NAME}-8002.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN}

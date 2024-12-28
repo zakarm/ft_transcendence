@@ -1,0 +1,204 @@
+.head {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.name {
+  display: block;
+  font-size: clamp(4rem, min(9.4vw, 17vh), 10rem);
+  font-stretch: 75%;
+  font-weight: 900;
+  line-height: calc(0.82 * var(--tall));
+  text-transform: uppercase;
+}
+
+.attack {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: 540px;
+  min-height: 62px;
+  margin: clamp(14px, 2.4vh, 22px) 0 0;
+  padding: 8px 14px;
+  border-inline-start: 4px solid var(--gold);
+  background: var(--surface);
+  color: var(--soft);
+  line-height: calc(1.35 * var(--tall));
+}
+
+.attack svg {
+  flex: none;
+  color: var(--gold);
+}
+
+.attack b {
+  display: block;
+  color: var(--text);
+  font-size: 1.15rem;
+}
+
+.roster {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  max-width: 540px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.tile {
+  --cut: 12px;
+  position: relative;
+  aspect-ratio: 1;
+  padding: 3px;
+  background: var(--line);
+  clip-path: var(--cut-corner);
+  cursor: pointer;
+}
+
+.tile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  clip-path: var(--cut-corner);
+  filter: brightness(0.66);
+  transition: filter var(--fast) ease;
+}
+
+.tile span {
+  position: absolute;
+  inset: auto 3px 3px;
+  overflow: hidden;
+  padding: 16px 8px 5px;
+  background: linear-gradient(0deg, rgb(13 13 23 / 0.9), transparent);
+  clip-path: var(--cut-corner);
+  font-size: 0.9rem;
+  font-weight: 650;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tile input {
+  position: absolute;
+  opacity: 0;
+}
+
+.tile:hover img,
+.tile:has(:checked) img {
+  filter: none;
+}
+
+.tile:has(:checked) {
+  background: var(--text);
+}
+
+.tile:has(:focus-visible) {
+  background: var(--red);
+}
+
+.locked .tile {
+  cursor: default;
+}
+
+.locked .tile:not(:has(:checked)) img {
+  filter: brightness(0.25);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 24px;
+}
+
+.rival {
+  margin: 0;
+  color: var(--muted);
+}
+
+.ready {
+  color: var(--jade-text);
+}
+
+@media (max-aspect-ratio: 1/1) {
+  /* The time stays in the corner of the picture */
+  .head > :global([role='timer']) {
+    position: absolute;
+    top: 14px;
+    inset-inline-start: 14px;
+  }
+
+  .title {
+    font-size: 1rem;
+  }
+
+  .name {
+    font-size: clamp(3.6rem, 17vw, 7.5rem);
+  }
+
+  .roster {
+    gap: 8px;
+  }
+
+  .actions > :global(.hero) {
+    width: 100%;
+  }
+}
+
+/* Everything has to fit on a phone on its side, because the choice has a time limit */
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) {
+  .title {
+    font-size: 1rem;
+  }
+
+  .name {
+    font-size: 2.6rem;
+  }
+
+  .attack {
+    min-height: 0;
+    margin-top: 6px;
+    padding-block: 4px;
+    font-size: 0.9rem;
+    line-height: 1.25;
+  }
+
+  .roster {
+    gap: 5px;
+    max-width: 300px;
+  }
+
+  .tile {
+    --cut: 8px;
+    aspect-ratio: 5 / 3;
+  }
+
+  .tile span {
+    padding: 8px 6px 2px;
+    font-size: 0.75rem;
+  }
+
+  .actions {
+    gap: 8px 14px;
+  }
+
+  .actions :global(.hero) {
+    min-height: 46px;
+    padding: 0 30px;
+    font-size: 1.1rem;
+  }
+
+  .rival {
+    font-size: 0.85rem;
+  }
+}

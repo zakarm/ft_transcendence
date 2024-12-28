@@ -1,0 +1,368 @@
+.stage {
+  --cut: 28px;
+  position: relative;
+  display: flex;
+  gap: 30px;
+  min-width: 0;
+  min-height: 446px;
+  padding: 0 26px;
+  overflow: hidden;
+  background: var(--surface);
+  clip-path: var(--cut-corner);
+}
+
+/* The hall is a wide picture, like the stage. The pictures of the modes are tall, and only fit on their cards. */
+.hall {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 60% 50%;
+  opacity: 0.8;
+}
+
+.stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgb(13 13 23 / 0.7), transparent 40%),
+    linear-gradient(var(--to-end), rgb(13 13 23 / 0.2), rgb(13 13 23 / 0.62) 50%, rgb(13 13 23 / 0.78));
+  pointer-events: none;
+}
+
+.banners {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-auto-columns: minmax(0, 196px);
+  grid-auto-flow: column;
+  gap: 12px;
+  flex: 0 1 auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Four share the room of three */
+.banners[data-places='3'],
+.banners[data-places='4'] {
+  grid-auto-columns: minmax(0, 142px);
+}
+
+.banners[data-places='3'] {
+  grid-auto-columns: minmax(0, 170px);
+}
+
+/* Beside the full menu and the friends, the setup needs the room more than two banners do */
+@media (min-width: 1280px) and (max-width: 1439px) {
+  .banners[data-places='2'] {
+    grid-auto-columns: minmax(0, 150px);
+  }
+
+  .banners[data-places='2'] .player img {
+    display: none;
+  }
+}
+
+/* A pennant that hangs from the top edge of the stage */
+.banner {
+  --tip: 30px;
+  --edge: var(--line-strong);
+  --pennant: polygon(0 0, 100% 0, 100% calc(100% - var(--tip)), 50% 100%, 0 calc(100% - var(--tip)));
+  position: relative;
+  isolation: isolate;
+  width: 196px;
+  max-width: 100%;
+  height: 402px;
+  padding: 0 2px 2px;
+  background: var(--edge);
+  clip-path: var(--pennant);
+  animation: unfurl 0.45s var(--ease-out) backwards;
+}
+
+.banner:nth-child(2) {
+  animation-delay: 0.06s;
+}
+
+.banner:nth-child(3) {
+  animation-delay: 0.12s;
+}
+
+.banner:nth-child(4) {
+  animation-delay: 0.18s;
+}
+
+.you {
+  --edge: var(--red);
+}
+
+.portrait {
+  position: absolute;
+  inset: 0 2px auto;
+  z-index: -1;
+  width: calc(100% - 4px);
+  height: 68%;
+  object-fit: cover;
+  object-position: 50% 20%;
+  transition: filter var(--base) ease;
+}
+
+.absent .portrait {
+  filter: grayscale(1) brightness(0.45);
+}
+
+.plate {
+  position: absolute;
+  inset: auto 2px 2px;
+  display: grid;
+  /* Long names are cut short here, and not by the edge of the banner */
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 3px;
+  padding: 76px 12px 44px;
+  background: linear-gradient(0deg, #10101b 58%, transparent);
+  clip-path: var(--pennant);
+  line-height: 1.3;
+}
+
+/* The names stay on one line, although only your own banner has the link under it */
+.banner:not(.you) .plate {
+  padding-bottom: 79px;
+}
+
+.emblem {
+  --size: 70px;
+}
+
+.player {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  margin-top: 4px;
+}
+
+.player img {
+  width: 26px;
+  height: 26px;
+}
+
+.player strong {
+  font-size: 1.15rem;
+  font-weight: 750;
+}
+
+.unranked {
+  color: var(--muted);
+}
+
+.host {
+  position: absolute;
+  top: 10px;
+  inset-inline-start: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  background: rgb(13 13 23 / 0.8);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.remove {
+  position: absolute;
+  top: 6px;
+  inset-inline-end: 6px;
+  background: rgb(13 13 23 / 0.8);
+}
+
+.change {
+  min-height: 32px;
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  color: var(--soft);
+  font-size: 0.85rem;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.change:hover {
+  color: var(--text);
+}
+
+.rival .portrait {
+  object-position: 100% 20%;
+}
+
+.rival .plate {
+  color: var(--soft);
+  font-size: 0.88rem;
+  text-align: center;
+}
+
+.rival strong {
+  color: var(--text);
+  font-size: 1.15rem;
+  font-weight: 750;
+}
+
+.free,
+.pending {
+  --edge: var(--line);
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: 100%;
+  padding: 0 14px;
+  border: 0;
+  background: rgb(18 18 31 / 0.9);
+  clip-path: var(--pennant);
+  color: var(--muted);
+  transition:
+    background-color var(--fast) ease,
+    color var(--fast) ease;
+}
+
+.empty svg {
+  font-size: 2.4rem;
+}
+
+/* Two gold lines hang inside the banner */
+.banner::after {
+  content: '';
+  position: absolute;
+  inset: 0 9px 34px;
+  border-inline: 1px solid rgb(201 168 106 / 0.45);
+  pointer-events: none;
+}
+
+.invite {
+  padding: 8px 14px;
+  background: var(--surface-2);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%);
+  color: var(--text);
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+button.empty:enabled:hover .invite {
+  background: var(--surface-3);
+}
+
+.empty strong {
+  max-width: 100%;
+  color: var(--text);
+}
+
+button.empty:enabled:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.pulse {
+  width: 34px;
+  height: 38px;
+  background: var(--line-strong);
+  clip-path: var(--hexagon);
+  animation: pulse 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes unfurl {
+  from {
+    transform: translateY(-100%);
+  }
+}
+
+@keyframes pulse {
+  to {
+    background: var(--text);
+  }
+}
+
+@media (max-width: 1023px) {
+  .stage {
+    gap: 20px;
+    padding: 0 18px;
+  }
+
+  .banners {
+    grid-auto-columns: minmax(0, 168px);
+  }
+}
+
+/* A row of four leaves no room beside it */
+@media (min-width: 768px) and (max-width: 1439px) {
+  .stage:has([data-places='4']) {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .stage .banners[data-places='4'] {
+    grid-auto-columns: minmax(0, 170px);
+    justify-content: center;
+  }
+}
+
+@media (max-width: 767px) {
+  .stage {
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    min-height: 0;
+    padding: 0 12px 18px;
+    /* The bar with the button to play is inside, and stands at the bottom of the screen */
+    overflow: visible;
+    clip-path: none;
+  }
+
+  .banners {
+    grid-template-columns: repeat(2, minmax(0, 160px));
+    grid-auto-flow: row;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .banner {
+    --tip: 22px;
+    width: auto;
+    height: 270px;
+  }
+
+  .banner::after {
+    inset: 0 7px 25px;
+  }
+
+  .banners[data-places='3'] .banner:nth-child(3) {
+    grid-column: 1 / -1;
+    width: calc(50% - 5px);
+    justify-self: center;
+  }
+
+  .plate {
+    padding: 50px 8px 24px;
+    font-size: 0.9rem;
+  }
+
+  .banner:not(.you) .plate {
+    padding-bottom: 59px;
+  }
+
+  .emblem {
+    --size: 54px;
+  }
+
+  .player strong {
+    font-size: 1rem;
+  }
+}

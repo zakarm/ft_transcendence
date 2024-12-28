@@ -1,0 +1,89 @@
+.ladders {
+  display: grid;
+  grid-template-columns: repeat(2, 160px);
+  align-items: start;
+  gap: 24px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.ladders li {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  text-align: center;
+}
+
+.emblem {
+  --size: 92px;
+}
+
+.ladders strong {
+  margin-top: 4px;
+  font-size: 1.55rem;
+  font-stretch: 75%;
+  font-weight: 850;
+  line-height: calc(1.1 * var(--tall));
+  text-transform: uppercase;
+}
+
+.none,
+.note {
+  color: var(--muted);
+}
+
+.note {
+  font-size: 0.88rem;
+}
+
+.next {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  margin-top: 6px;
+}
+
+@media (max-width: 1279px) {
+  .ladders {
+    grid-template-columns: repeat(2, 132px);
+    gap: 16px;
+  }
+}
+
+@media (max-width: 1023px) {
+  .ladders {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+}
+
+/* The emblem beside its words */
+@media (max-width: 767px) {
+  .ladders {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .ladders li {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 14px;
+    justify-items: start;
+    text-align: start;
+  }
+
+  .emblem {
+    --size: 56px;
+    grid-row: 1 / 6;
+    align-self: center;
+  }
+
+  .ladders li > :not(.emblem) {
+    grid-column: 2;
+  }
+
+  .ladders strong {
+    margin: 0;
+    font-size: 1.25rem;
+  }
+}

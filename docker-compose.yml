@@ -1,36 +1,184 @@
+# The services of the back end are one Django project. BACKEND_SERVICE says which part of it runs.
+x-back-end: &back-end
+    restart: always
+    image: ft_transcendence-back-end
+    pull_policy: never
+    healthcheck:
+        test: ['CMD', 'python3', 'tools/scripts/healthy.py']
+        interval: 10s
+        timeout: 10s
+        start_period: 60s
+        start_interval: 2s
+    # The database has to be ready for them
+    depends_on:
+        vault-agent:
+            condition: service_healthy
+        back-end-setup:
+            condition: service_completed_successfully
+    networks:
+        - ft_transcendence
+
+x-back-end-settings: &back-end-settings
+    DJANGO_SETTINGS_MODULE: ${DJANGO_SETTINGS_MODULE}
+    POSTGRES_HOST: ${POSTGRES_HOST}
+    POSTGRES_DB: ${POSTGRES_DB}
+    POSTGRES_PORT: ${POSTGRES_PORT}
+    HOST_IP: ${HOST_IP}
+    FRONTEND_HOST: ${FRONTEND_HOST}
+    SECRETS_DIR: /run/secrets
+
 services:
-    back-end:
-        container_name: back-end
+    # Keeps the secrets. The three Vault containers have no network: they talk through a socket.
+    vault:
+        container_name: vault
         restart: always
+        build:
+            context: ./services/vault
+            dockerfile: Dockerfile
+        image: ft_transcendence-vault
+        network_mode: none
+        cap_drop: [ALL]
+        security_opt: ['no-new-privileges:true']
+        volumes:
+            - vault-data:/vault/data
+            - vault-keys:/vault/keys:ro
+            - vault-socket:/vault/socket
+
+    # Prepares Vault at every start, then ends. Moves secrets from .env into Vault.
+    vault-setup:
+        container_name: vault-setup
+        image: ft_transcendence-vault
+        pull_policy: never
+        command: setup.sh
+        user: root
+        network_mode: none
+        cap_drop: [ALL]
+        cap_add: [CHOWN, DAC_OVERRIDE]
+        security_opt: ['no-new-privileges:true']
+        volumes:
+            - vault-keys:/vault/keys
+            - vault-agent:/vault/agent
+            - vault-socket:/vault/socket
+            - ./.env:/project/.env
+        depends_on:
+            - vault
+
+    # Gives every service its own secrets, as files in memory
+    vault-agent:
+        container_name: vault-agent
+        restart: always
+        image: ft_transcendence-vault
+        pull_policy: never
+        command: agent.sh
+        user: root
+        network_mode: none
+        cap_drop: [ALL]
+        cap_add: [CHOWN, DAC_OVERRIDE, FOWNER]
+        security_opt: ['no-new-privileges:true']
+        volumes:
+            - vault-agent:/vault/agent:ro
+            - vault-socket:/vault/socket
+            - secrets_back-end-setup:/run/services/back-end-setup
+            - secrets_accounts:/run/services/accounts
+            - secrets_social:/run/services/social
+            - secrets_games:/run/services/games
+            - secrets_statistics:/run/services/statistics
+            - secrets_front-end:/run/services/front-end
+            - secrets_data-base:/run/services/data-base
+            - secrets_grafana:/run/services/grafana
+            - secrets_prometheus:/run/services/prometheus
+            - secrets_alertmanager:/run/services/alertmanager
+            - secrets_postgres-exporter:/run/services/postgres-exporter
+            - secrets_elk-setup:/run/services/elk-setup
+            - secrets_elasticsearch:/run/services/elasticsearch
+            - secrets_kibana:/run/services/kibana
+            - secrets_logstash:/run/services/logstash
+        healthcheck:
+            test: ['CMD', 'agent-ready.sh']
+            interval: 2s
+            timeout: 5s
+            retries: 60
+        depends_on:
+            vault-setup:
+                condition: service_completed_successfully
+
+    # Builds the image of the four services. At every start it migrates the database and gives each
+    # service the rights to its own tables, then ends.
+    back-end-setup:
+        container_name: back-end-setup
         build:
             context: ./app/back-end
             dockerfile: Dockerfile
+        image: ft_transcendence-back-end
+        command: python3 tools/scripts/init.py
         environment:
-            - POSTGRES_HOST=${POSTGRES_HOST}
-            - POSTGRES_DB=${POSTGRES_DB}
-            - POSTGRES_USER=${POSTGRES_USER}
-            - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
-            - POSTGRES_PORT=${POSTGRES_PORT}
-            - DJANGO_SUPERUSER_USERNAME=${DJANGO_SUPERUSER_USERNAME}
-            - DJANGO_SUPERUSER_EMAIL=${DJANGO_SUPERUSER_EMAIL}
-            - DJANGO_SUPERUSER_PASSWORD=${DJANGO_SUPERUSER_PASSWORD}
-            - DJANGO_SETTINGS_MODULE=${DJANGO_SETTINGS_MODULE}
-            - GITHUB_CLIENT_ID=${GITHUB_CLIENT_ID}
-            - GITHUB_CLIENT_SECRET=${GITHUB_CLIENT_SECRET}
-            - GITHUB_REDIRECT_URI=${GITHUB_REDIRECT_URI}
-            - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
-            - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET}
-            - GOOGLE_REDIRECT_URI=${GOOGLE_REDIRECT_URI}
-            - FORTYTWO_CLIENT_ID=${FORTYTWO_CLIENT_ID}
-            - FORTYTWO_CLIENT_SECRET=${FORTYTWO_CLIENT_SECRET}
-            - FORTYTWO_REDIRECT_URI=${FORTYTWO_REDIRECT_URI}
-            - HOST_IP=${HOST_IP}
-            - FRONTEND_HOST=${FRONTEND_HOST}
+            <<: *back-end-settings
+            POSTGRES_USER: ${POSTGRES_USER}
+            DJANGO_SUPERUSER_USERNAME: ${DJANGO_SUPERUSER_USERNAME}
+            DJANGO_SUPERUSER_EMAIL: ${DJANGO_SUPERUSER_EMAIL}
         volumes:
             - ./app/back-end:/back-end
-            - v_data-base:/var/lib/postgresql/data
+            - secrets_back-end-setup:/run/secrets:ro
+        depends_on:
+            vault-agent:
+                condition: service_healthy
+            data-base:
+                condition: service_started
         networks:
             - ft_transcendence
+
+    # Sign-in, settings and personal data
+    accounts:
+        <<: *back-end
+        container_name: accounts
+        environment:
+            <<: *back-end-settings
+            BACKEND_SERVICE: accounts
+            GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID}
+            GITHUB_REDIRECT_URI: ${GITHUB_REDIRECT_URI}
+            GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
+            GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI}
+            FORTYTWO_CLIENT_ID: ${FORTYTWO_CLIENT_ID}
+            FORTYTWO_REDIRECT_URI: ${FORTYTWO_REDIRECT_URI}
+        volumes:
+            - ./app/back-end:/back-end
+            - secrets_accounts:/run/secrets:ro
+
+    # Friends, presence, notifications and chat
+    social:
+        <<: *back-end
+        container_name: social
+        environment:
+            <<: *back-end-settings
+            BACKEND_SERVICE: social
+        volumes:
+            - ./app/back-end:/back-end
+            - secrets_social:/run/secrets:ro
+
+    # Everything that is played. Matches are in its memory, so there is only ever one of it.
+    games:
+        <<: *back-end
+        container_name: games
+        environment:
+            <<: *back-end-settings
+            BACKEND_SERVICE: games
+            MATCH_LIMIT: ${MATCH_LIMIT:-}
+            GUEST_LIMIT: ${GUEST_LIMIT:-}
+            BLOCKCHAIN_RPC_URL: ${BLOCKCHAIN_RPC_URL:-http://blockchain:8545}
+        volumes:
+            - ./app/back-end:/back-end
+            - secrets_games:/run/secrets:ro
+
+    # Statistics, forecasts and careers
+    statistics:
+        <<: *back-end
+        container_name: statistics
+        environment:
+            <<: *back-end-settings
+            BACKEND_SERVICE: statistics
+        volumes:
+            - ./app/back-end:/back-end
+            - secrets_statistics:/run/secrets:ro
 
     front-end:
         container_name: front-end
@@ -43,6 +191,10 @@ services:
             - ./app/front-end/public:/front-end/public
             - ./app/front-end/package.json:/front-end/package.json
             - ./app/front-end/package-lock.json:/front-end/package-lock.json
+            - secrets_front-end:/run/secrets:ro
+        depends_on:
+            vault-agent:
+                condition: service_healthy
         networks:
             - ft_transcendence
 
@@ -52,12 +204,18 @@ services:
         build:
             context: ./app/data-base
             dockerfile: Dockerfile
+            args:
+                - POSTGRES_VERSION=${POSTGRES_VERSION:-17}
         environment:
             - POSTGRES_USER=${POSTGRES_USER}
-            - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+            - POSTGRES_PASSWORD_FILE=/run/secrets/POSTGRES_PASSWORD
             - POSTGRES_DB=${POSTGRES_DB}
         volumes:
             - v_data-base:/var/lib/postgresql/data
+            - secrets_data-base:/run/secrets:ro
+        depends_on:
+            vault-agent:
+                condition: service_healthy
         networks:
             - ft_transcendence
 
@@ -68,10 +226,12 @@ services:
             context: ./services/nginx
             dockerfile: Dockerfile
         ports:
-            - '80:80'
-            - '443:443'
+            - '80:8080'
+            - '443:8443'
         networks:
-            - ft_transcendence
+            ft_transcendence:
+                # Sends each request for the back end to the right service
+                aliases: [back-end]
 
     redis:
         container_name: redis
@@ -82,18 +242,31 @@ services:
         networks:
             - ft_transcendence
 
+    blockchain:
+        container_name: blockchain
+        restart: always
+        build:
+            context: ./services/blockchain
+            dockerfile: Dockerfile
+        volumes:
+            - blockchaindata:/chain
+        networks:
+            - ft_transcendence
+
     prometheus:
         container_name: prometheus
         restart: always
         build:
             context: ./services/prometheus-grafana/prometheus
             dockerfile: Dockerfile
-            args:
-              - PROMETHEUS_PASSWORD=${PROMETHEUS_PASSWORD}
         volumes:
-            - ./services/prometheus-grafana/prometheus/data:/prometheus/data
+            - prometheusdata:/prometheus
+            - secrets_prometheus:/run/secrets:ro
+        depends_on:
+            vault-agent:
+                condition: service_healthy
         ports:
-            - '9090:9090'
+            - '127.0.0.1:9090:9090'
         networks:
             - ft_transcendence
 
@@ -106,17 +279,20 @@ services:
         volumes:
             - ./services/prometheus-grafana/grafana/provisioning:/etc/grafana/provisioning
             - ./services/prometheus-grafana/grafana/dashboards:/var/lib/grafana/dashboards
-            - ./services/prometheus-grafana/grafana/data:/var/lib/grafana
+            - grafanadata:/var/lib/grafana
+            - secrets_grafana:/run/secrets:ro
+        depends_on:
+            vault-agent:
+                condition: service_healthy
         environment:
-            - GF_SECURITY_ADMIN_PASSWORD=${GF_SECURITY_ADMIN_PASSWORD}
+            - GF_SECURITY_ADMIN_PASSWORD__FILE=/run/secrets/GF_SECURITY_ADMIN_PASSWORD
             - GF_SECURITY_ADMIN_USER=${GF_SECURITY_ADMIN_USER}
             - GF_SERVER_HTTP_PORT=${GF_SERVER_HTTP_PORT}
             - GF_SERVER_PROTOCOL=${GF_SERVER_PROTOCOL}
             - GF_SERVER_CERT_FILE=${GF_SERVER_CERT_FILE}
             - GF_SERVER_CERT_KEY=${GF_SERVER_CERT_KEY}
-            - PROMETHEUS_PASSWORD=${PROMETHEUS_PASSWORD}
         ports:
-            - '3002:3002'
+            - '127.0.0.1:3002:3002'
         networks:
             - ft_transcendence
 
@@ -132,9 +308,12 @@ services:
           - SMTP_SMARTHOST=${SMTP_SMARTHOST}
           - SMTP_AUTH_USERNAME=${SMTP_AUTH_USERNAME}
           - SMTP_AUTH_IDENTITY=${SMTP_AUTH_IDENTITY}
-          - SMTP_AUTH_PASSWORD=${SMTP_AUTH_PASSWORD}
       volumes:
-        - ./services/prometheus-grafana/alertmanager/data:/alertmanager/data
+        - alertmanagerdata:/alertmanager
+        - secrets_alertmanager:/run/secrets:ro
+      depends_on:
+        vault-agent:
+          condition: service_healthy
       networks:
         - ft_transcendence
 
@@ -171,7 +350,14 @@ services:
         context: ./services/prometheus-grafana/exporters/postgres-exporter
         dockerfile: Dockerfile
       environment:
-        - DATA_SOURCE_NAME=${DATA_SOURCE_NAME}
+        - DATA_SOURCE_URI=${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}?sslmode=disable
+        - DATA_SOURCE_USER=${POSTGRES_USER}
+        - DATA_SOURCE_PASS_FILE=/run/secrets/POSTGRES_PASSWORD
+      volumes:
+        - secrets_postgres-exporter:/run/secrets:ro
+      depends_on:
+        vault-agent:
+          condition: service_healthy
       networks:
         - ft_transcendence
 
@@ -182,9 +368,10 @@ services:
             dockerfile: Dockerfile
         volumes:
             - certs:/usr/share/elasticsearch/config/certs
-        environment:
-            - ELASTIC_PASSWORD=${ELASTIC_PASSWORD}
-            - KIBANA_PASSWORD=${KIBANA_PASSWORD}
+            - secrets_elk-setup:/run/secrets:ro
+        depends_on:
+            vault-agent:
+                condition: service_healthy
         healthcheck:
             test: ['CMD-SHELL', '[ -f config/certs/elasticsearch/elasticsearch.crt ]']
             interval: 1s
@@ -202,10 +389,12 @@ services:
         volumes:
             - certs:/usr/share/elasticsearch/config/certs
             - elasticsearchdata:/usr/share/elasticsearch/data
+            - logsarchive:/usr/share/elasticsearch/archive
+            - secrets_elasticsearch:/run/secrets:ro
         ports:
-            - '9200:9200'
+            - '127.0.0.1:9200:9200'
         environment:
-            - ELASTIC_PASSWORD=${ELASTIC_PASSWORD}
+            - ELASTIC_PASSWORD_FILE=/run/secrets/ELASTIC_PASSWORD
         mem_limit: ${MEM_LIMIT}
         ulimits:
             memlock: { soft: -1, hard: -1 }
@@ -224,10 +413,9 @@ services:
         volumes:
             - certs:/usr/share/kibana/config/certs
             - kibanadata:/usr/share/kibana/data
+            - secrets_kibana:/run/secrets:ro
         ports:
-            - '5601:5601'
-        environment:
-            - KIBANA_PASSWORD=${KIBANA_PASSWORD}
+            - '127.0.0.1:5601:5601'
         mem_limit: ${MEM_LIMIT}
         depends_on:
             setup:
@@ -243,8 +431,7 @@ services:
             dockerfile: Dockerfile
         volumes:
             - certs:/usr/share/logstash/certs
-        environment:
-            - ELASTIC_PASSWORD=${ELASTIC_PASSWORD}
+            - secrets_logstash:/run/secrets:ro
         depends_on:
             setup:
                 condition: service_healthy
@@ -275,12 +462,68 @@ volumes:
             type: none
             o: bind
             device: ${HOME}/Desktop/data
+    # Docker gives a new volume the owner that the image expects. A folder on the host would belong to
+    # root on Linux, and these programs do not run as root.
+    blockchaindata:
+        name: blockchaindata
+    prometheusdata:
+        name: prometheusdata
+    grafanadata:
+        name: grafanadata
+    alertmanagerdata:
+        name: alertmanagerdata
     certs:
         name: certs
     elasticsearchdata:
         name: elasticsearchdata
+    logsarchive:
+        name: logsarchive
     kibanadata:
         name: kibanadata
+    # `make clean` keeps the first three, so that keys for sign-in providers survive it
+    vault-data:
+        external: true
+    vault-keys:
+        external: true
+    vault-agent:
+        external: true
+    vault-socket:
+        name: vault-socket
+    # The secrets of each service. They are only in memory, and gone when the containers stop.
+    secrets_back-end-setup:
+        driver: local
+        driver_opts: &memory
+            type: tmpfs
+            device: tmpfs
+            o: size=1m,mode=755
+    secrets_accounts:
+        driver_opts: *memory
+    secrets_social:
+        driver_opts: *memory
+    secrets_games:
+        driver_opts: *memory
+    secrets_statistics:
+        driver_opts: *memory
+    secrets_front-end:
+        driver_opts: *memory
+    secrets_data-base:
+        driver_opts: *memory
+    secrets_grafana:
+        driver_opts: *memory
+    secrets_prometheus:
+        driver_opts: *memory
+    secrets_alertmanager:
+        driver_opts: *memory
+    secrets_postgres-exporter:
+        driver_opts: *memory
+    secrets_elk-setup:
+        driver_opts: *memory
+    secrets_elasticsearch:
+        driver_opts: *memory
+    secrets_kibana:
+        driver_opts: *memory
+    secrets_logstash:
+        driver_opts: *memory
 
 networks:
     ft_transcendence:

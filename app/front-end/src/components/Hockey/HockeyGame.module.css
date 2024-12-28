@@ -1,0 +1,75 @@
+/* A finger moves the mallet from anywhere, so the page behind must not move with it */
+.area {
+  /* As their mallet */
+  --rival: #f2c14e;
+
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.notice {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  z-index: 1;
+  max-width: calc(100% - 32px);
+  margin: 0;
+  padding: 10px 16px;
+  background: rgb(22 22 37 / 0.92);
+  text-align: center;
+  translate: -50% 0;
+  pointer-events: none;
+}
+
+.notice:empty {
+  display: none;
+}
+
+.notice strong {
+  color: var(--honor);
+  font-size: 1.15rem;
+}
+
+/* There are no buttons to steer, so the rink has the whole height. The class of the table sets the same things. */
+@media (pointer: coarse) {
+  .area {
+    --rule-top: 150px;
+    --rule-bottom: auto;
+    --adjust-bottom: 24px;
+    --adjust-left: 80px;
+    --attack-bottom: 24px;
+  }
+
+  .area .canvas {
+    top: 0;
+    height: 100%;
+  }
+
+  .notice {
+    bottom: 84px;
+    width: max-content;
+  }
+}
+
+/* On a phone on its side, the rink reaches the bottom */
+@media (pointer: coarse) and (max-height: 480px) and (min-aspect-ratio: 1/1) {
+  .area .canvas {
+    top: 36px;
+    height: calc(100% - 36px);
+  }
+
+  .notice {
+    top: 52px;
+    bottom: auto;
+    padding: 6px 12px;
+    font-size: 0.9rem;
+  }
+}
+
+@media (pointer: coarse) and (max-width: 374px) {
+  .area {
+    --attack-bottom: 84px;
+  }
+}

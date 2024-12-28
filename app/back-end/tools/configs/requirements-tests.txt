@@ -1,0 +1,2 @@
+# A blockchain in memory, for the tests of the smart contract
+eth-tester[py-evm]>=0.12.1b1

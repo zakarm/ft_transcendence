@@ -1,0 +1,37 @@
+.screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  min-height: 100%;
+  padding: 48px 24px;
+  text-align: center;
+}
+
+.fullscreen {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.code {
+  margin: 0 0 12px;
+  color: var(--red);
+  font-size: clamp(7rem, 24vw, 15rem);
+  font-stretch: 75%;
+  font-weight: 900;
+  line-height: calc(0.8 * var(--tall));
+}
+
+.message {
+  max-width: 46ch;
+  margin: 0 0 12px;
+  color: var(--muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}

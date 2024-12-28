@@ -1,0 +1,129 @@
+.modes {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.mode {
+  --cut: 14px;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  height: 126px;
+  overflow: hidden;
+  background: var(--line-strong);
+  clip-path: var(--cut-corner);
+  cursor: pointer;
+}
+
+.mode input {
+  position: absolute;
+  opacity: 0;
+}
+
+.mode img {
+  position: absolute;
+  inset: 1px;
+  width: calc(100% - 2px);
+  height: calc(100% - 2px);
+  object-fit: cover;
+  background: var(--bg);
+  clip-path: var(--cut-corner);
+  filter: brightness(0.75);
+  transition: filter var(--fast) ease;
+}
+
+.mode:hover img,
+.mode:has(:checked) img {
+  filter: none;
+}
+
+/* The frame says which one is chosen, as on the choices further down */
+.mode:has(:checked) {
+  background: var(--red);
+}
+
+.mode:has(:checked) img {
+  inset: 2px;
+  width: calc(100% - 4px);
+  height: calc(100% - 4px);
+}
+
+.label {
+  position: relative;
+  width: 100%;
+  margin: 0 1px 1px;
+  padding: 34px 11px 9px;
+  background: linear-gradient(0deg, rgb(13 13 23) 3px, rgb(13 13 23 / 0.9) 45%, transparent);
+  clip-path: var(--cut-corner);
+  line-height: 1.2;
+}
+
+.label strong {
+  display: block;
+  font-size: 1.2rem;
+  font-stretch: 75%;
+  font-weight: 850;
+  text-transform: uppercase;
+}
+
+.label span {
+  color: var(--soft);
+  font-size: 0.8rem;
+}
+
+.mode:has(:checked) .label {
+  box-shadow: inset 0 -4px 0 var(--red);
+}
+
+.mode:has(:focus-visible)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 0 3px var(--text);
+}
+
+.locked .mode,
+.mode:has(:disabled) {
+  cursor: default;
+}
+
+.locked .mode:not(:has(:checked)),
+.mode:has(:disabled):not(:has(:checked)) {
+  opacity: 0.45;
+}
+
+/* Two lines of description would cover the picture. The text beside the button to play says more anyway. */
+@media (max-height: 800px), (max-width: 1023px) {
+  .mode {
+    height: 108px;
+  }
+
+  .label span {
+    display: none;
+  }
+}
+
+@media (max-width: 575px) {
+  .modes {
+    gap: 8px;
+  }
+
+  .mode {
+    height: 84px;
+  }
+
+  .label {
+    padding: 0 8px 8px;
+  }
+
+  .label strong {
+    /* The longest name fits, however large the text is */
+    font-size: min(1.05rem, 4.9vw);
+  }
+}

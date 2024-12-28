@@ -1,0 +1,88 @@
+.controls {
+  position: absolute;
+  bottom: 16px;
+  left: 16px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: calc(100% - 32px);
+}
+
+/* Stay clear of the touch buttons that steer the paddle */
+@media (pointer: coarse) {
+  .controls {
+    bottom: var(--adjust-bottom, 156px);
+    left: var(--adjust-left, 16px);
+  }
+}
+
+.menu {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.views,
+.colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.colors {
+  gap: 16px;
+}
+
+.colors label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.colors input {
+  width: 40px;
+  height: 36px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  cursor: pointer;
+}
+
+.hint {
+  max-width: 300px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* In the corner beside the score. The menu opens downwards from there. */
+@media (pointer: coarse) and (max-height: 480px) and (min-aspect-ratio: 1/1) {
+  .controls {
+    top: 8px;
+    bottom: auto;
+    left: 8px;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+  }
+
+  .menu {
+    gap: 8px;
+    max-height: calc(100dvh - 60px);
+    padding: 10px;
+    overflow-y: auto;
+  }
+
+  /* Only the icon, beside the score */
+  .label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
