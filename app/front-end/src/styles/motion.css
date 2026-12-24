@@ -1,0 +1,10 @@
+/* "data-motion" on the page follows the player's choice, or the device when they made none.
+   A toast closes when its progress bar ends, so that animation has to stay. */
+[data-motion='reduced'] *:not(.Toastify__progress-bar),
+[data-motion='reduced'] *::before,
+[data-motion='reduced'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}

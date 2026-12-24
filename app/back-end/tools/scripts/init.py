@@ -1,5 +1,5 @@
 # This script is not for django, it is a custom script to check if the database is available and
-# then run the migrations and start the server [Kolchi moujtahid, m3ndnach m3a lkousala]
+# then prepare it for the services: migrations, first rows and rights. The services start after it [Kolchi moujtahid, m3ndnach m3a lkousala]
 
 import socket
 import time
@@ -8,6 +8,13 @@ import subprocess
 import logging
 import psycopg2
 import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from ft_transcendence.vault import load_secrets
+
+load_secrets()
 
 POSTGRES_HOST = os.getenv("POSTGRES_HOST", "data-base")
 POSTGRES_PORT = os.getenv("POSTGRES_PORT", "5432")
@@ -51,26 +58,14 @@ def database_connection():
             time.sleep(1)
 
 
-def migrate_and_run_server():
+def prepare_database():
     logging.info("Applying migrations...")
-    make_migrations_cmd = "python manage.py makemigrations authentication --noinput"
-    subprocess.run(make_migrations_cmd.split(), check=True)
-    make_migrations_cmd = "python manage.py makemigrations compu_ai --noinput"
-    subprocess.run(make_migrations_cmd.split(), check=True)
-    make_migrations_cmd = "python manage.py makemigrations dashboards --noinput"
-    subprocess.run(make_migrations_cmd.split(), check=True)
-    make_migrations_cmd = "python manage.py makemigrations game --noinput"
-    subprocess.run(make_migrations_cmd.split(), check=True)
-    make_migrations_cmd = "python manage.py makemigrations chat --noinput"
-    subprocess.run(make_migrations_cmd.split(), check=True)
     migrate_cmd = "python manage.py migrate"
     subprocess.run(migrate_cmd.split(), check=True)
-    time.sleep(3)
     create_superuser()
     create_achievements()
-    logging.info("Starting server...")
-    server_cmd = "python manage.py runserver 0.0.0.0:8000"
-    subprocess.run(server_cmd.split(), check=True)
+    logging.info("Setting the rights of the services...")
+    subprocess.run("python tools/scripts/service_rights.py".split(), check=True)
 
 
 def create_superuser():
@@ -108,4 +103,4 @@ def create_achievements():
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO)
     database_connection()
-    migrate_and_run_server()
+    prepare_database()

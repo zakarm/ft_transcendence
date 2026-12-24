@@ -1,10 +1,16 @@
-import Toast from 'react-bootstrap/Toast';
-import { Button } from 'react-bootstrap';
-import { FaCheck, FaTimes } from 'react-icons/fa';
+import { IoClose } from 'react-icons/io5';
+import styles from './styles/notification.module.css';
 import { useRouter } from 'next/navigation';
 import Cookies from 'js-cookie';
 import { toast } from 'react-toastify';
+import showErrors from '@/utils/showErrors';
+import { sessionExpired } from '@/utils/notify';
 import { useState } from 'react';
+import Avatar from '@/components/Avatar/Avatar';
+import { declineInvitation } from '@/components/InviteToast/InviteToast';
+import { notificationText } from '@/lib/serverWords';
+import { partyOf } from '@/lib/party';
+import { t } from '@/lib/text';
 
 interface Notif {
   notification_id: number;
@@ -61,20 +67,9 @@ function Notification({ notification }: Props) {
           },
         );
         const notif_data = await notif.json();
-        if (notif.ok) {
-          // toast.error('Notification deleted');
-        } else {
-          const errors = notif_data;
-          for (const key in errors) {
-            if (errors.hasOwnProperty(key)) {
-              errors[key].forEach((errorMessage: string) => {
-                toast.error(`${key}: ${errorMessage}`);
-              });
-            }
-          }
-        }
+        if (!notif.ok) showErrors(notif_data);
       } else {
-        toast.error('error: Unauthorized. Invalid credentials provided.');
+        sessionExpired();
       }
     } catch (error) {
       // // console.error(`Error : ${error}`)
@@ -98,10 +93,11 @@ function Notification({ notification }: Props) {
         });
 
         const data = await res.json();
-        deleteNotification(notification_id);
         if (!res.ok) {
+          // The request is gone, so its notification is out of date
+          deleteNotification(notification_id);
           if (res.status === 400) {
-            return toast.error('Action not allowed : ' + data.error);
+            return toast.error(data.error || t('problem.notAllowed'));
           } else throw new Error('Failed to fetch data');
         }
 
@@ -138,95 +134,82 @@ function Notification({ notification }: Props) {
         // console.error('No response received from server.');
       }
     } else {
-      toast.error('error: Unauthorized. Invalid credentials provided.');
+      sessionExpired();
     }
   };
 
-  return (
-    <Toast className="border" onClose={() => deleteNotification(notification.notification_id)}>
-      <Toast.Header style={{ color: 'white', borderBottom: '1px solid white' }}>
-        <img
-          src={notification.image_url}
-          width={30}
-          height={30}
-          className="rounded me-2"
-          alt=""
-          style={{ height: '30px', width: '30px' }}
-          onClick={goToLink}
-        />
-        <strong className="me-auto link-secondary" onClick={goToLink} style={{ fontFamily: 'Itim' }}>
-          {notification.title}
-        </strong>
-      </Toast.Header>
-      <Toast.Body
-        className="d-flex justify-content-between align-items-center"
-        style={{ background: '#161625', borderRadius: '0 0 5px 5px' }}
-      >
-        <div style={{ fontFamily: 'Itim', width: '200px', height: 'auto', textWrap: 'wrap' }}>
-          <p className="text-white me-2 mt-3">{notification.message}</p>
-        </div>
-        {notification.is_friend_notif == true && (
-          <>
-            <Button
-              variant="success"
-              className="me-2"
-              onClick={() =>
-                fetchUserState(
-                  'friends-accept',
-                  'Added to friends',
-                  notification.action_by,
-                  notification.notification_id,
-                )
-              }
-            >
-              <FaCheck />
-            </Button>
-            <Button
-              variant="danger"
-              onClick={
-                () => deleteNotification(notification.notification_id)
-              }
-            >
-              <FaTimes />
-            </Button>
-          </>
-        )}
-        {notification.is_match_notif == true && (
-          <div className="d-flex justify-content-center align-items-center flex-column">
-            <Button
-              style={{ width: '100px', fontFamily: 'Itim' }}
-              variant="success"
-              className="mb-1"
-              onClick={() => {
-                goToLink();
-                deleteNotification(notification.notification_id);
-              }}
-            >
-              Accept
-            </Button>
-            <Button
-              style={{ width: '100px', fontFamily: 'Itim' }}
-              variant="danger"
-              onClick={() => deleteNotification(notification.notification_id)}
-            >
-              Reject
-            </Button>
-          </div>
-        )}
+  const { title, message } = notificationText(notification);
+  const dismiss = () => deleteNotification(notification.notification_id);
+  // Whoever invited you sees that you declined
+  const party = partyOf(notification.link);
+  const decline = () => (party ? declineInvitation(party) : dismiss());
+  const open = () => {
+    goToLink();
+    dismiss();
+  };
 
-        {(notification.is_chat_notif == true || notification.is_tourn_notif) && (
-          <Button
-            variant="success"
-            onClick={() => {
-              goToLink();
-              deleteNotification(notification.notification_id);
-            }}
-          >
-            {notification.is_chat_notif == true ? 'Chat' : 'Go'}
-          </Button>
-        )}
-      </Toast.Body>
-    </Toast>
+  return (
+    <article className={styles.item}>
+      <Avatar src={notification.image_url} width={40} height={40} alt="" onClick={goToLink} />
+      <div className={styles.body}>
+        <p className={styles.title} onClick={goToLink}>
+          {title}
+        </p>
+        <p className={styles.message}>{message}</p>
+        <div className={styles.actions}>
+          {notification.is_friend_notif == true && (
+            <>
+              <button
+                type="button"
+                className="button small"
+                onClick={() =>
+                  fetchUserState(
+                    'friends-accept',
+                    t('friends.done.added'),
+                    notification.action_by,
+                    notification.notification_id,
+                  )
+                }
+              >
+                {t('notification.accept')}
+              </button>
+              <button
+                type="button"
+                className="button quiet small"
+                onClick={() =>
+                  fetchUserState(
+                    'friends-remove',
+                    t('friends.done.declined'),
+                    notification.action_by,
+                    notification.notification_id,
+                  )
+                }
+              >
+                {t('notification.decline')}
+              </button>
+            </>
+          )}
+          {notification.is_match_notif == true && (
+            <>
+              <button type="button" className="button small" onClick={open}>
+                {t('notification.accept')}
+              </button>
+              <button type="button" className="button quiet small" onClick={decline}>
+                {t('notification.decline')}
+              </button>
+            </>
+          )}
+          {(notification.is_chat_notif == true || notification.is_tourn_notif) && (
+            <button type="button" className="button small" onClick={open}>
+              {notification.is_chat_notif == true ? t('notification.openChat') : t('notification.openTournament')}
+            </button>
+          )}
+        </div>
+      </div>
+      <button type="button" className="icon-button" aria-label={t('notification.dismiss')} onClick={dismiss}>
+        <IoClose />
+      </button>
+    </article>
   );
 }
 

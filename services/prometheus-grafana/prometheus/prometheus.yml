@@ -22,5 +22,5 @@ scrape_configs:
       - targets: ['postgres-exporter:9187']
   - job_name: 'django'
     static_configs:
-      - targets: ['back-end:8000']
+      - targets: ['accounts:8000', 'social:8000', 'games:8000', 'statistics:8000']
 

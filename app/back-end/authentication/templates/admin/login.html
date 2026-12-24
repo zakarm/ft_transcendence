@@ -1,0 +1,10 @@
+{% extends "admin/login.html" %}
+
+{% block content %}
+{# Django's form has no slot for more fields, so this one joins it through its "form" attribute. #}
+<div class="form-row">
+  {{ form.otp.label_tag }} {{ form.otp }}
+  <p class="help">{{ form.otp.help_text }}</p>
+</div>
+{{ block.super }}
+{% endblock %}

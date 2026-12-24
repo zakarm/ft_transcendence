@@ -1,0 +1,297 @@
+// The tables of the game in PostgreSQL. Open this file on https://dbdiagram.io to explore it.
+// database.drawio.svg shows the same tables as a picture. Left out: the tables that Django and its sign-in
+// tokens add for themselves.
+
+Project ft_transcendence {
+  database_type: 'PostgreSQL'
+}
+
+Table "authentication_users" [headercolor: #c0392b] {
+  "id" bigint [pk]
+  "first_name" varchar
+  "last_name" varchar
+  "display_name" varchar [unique, not null]
+  "username" varchar [unique, not null]
+  "email" varchar [unique, not null]
+  "password" varchar
+  "image_url" varchar
+  "location" varchar
+  "quote" varchar
+  "intro" varchar
+  "score" integer
+  "xp" integer
+  "level" float
+  "rank" integer
+  "date_joined" timestamptz [not null]
+  "last_login" timestamptz [not null]
+  "is_local" boolean [not null]
+  "is_staff" boolean [not null]
+  "is_active" boolean [not null]
+  "is_online" integer [not null]
+  "is_superuser" boolean [not null]
+  "is_2fa_enabled" boolean [not null]
+  "two_fa_secret_key" varchar
+  "failed_checks" smallint [not null]
+  "locked_until" timestamptz
+}
+
+Table "Friendship" [headercolor: #2d6cb5] {
+  "freindship_id" integer [pk]
+  "user_from" bigint [not null]
+  "user_to" bigint [not null]
+  "is_accepted" boolean [not null]
+  "u_one_is_blocked_u_two" boolean [not null]
+  "u_two_is_blocked_u_one" boolean [not null]
+
+  indexes {
+    ("user_from", "user_to") [unique]
+  }
+}
+
+Table "Notification" [headercolor: #2d6cb5] {
+  "notification_id" integer [pk]
+  "user" bigint [not null]
+  "image_url" varchar [not null]
+  "message" varchar [not null]
+  "title" varchar [not null]
+  "link" varchar [not null]
+  "is_chat_notif" boolean [not null]
+  "is_friend_notif" boolean [not null]
+  "is_tourn_notif" boolean [not null]
+  "is_match_notif" boolean [not null]
+  "action_by" varchar [not null]
+  "notification_date" timestamptz [not null]
+}
+
+Table "Messages" [headercolor: #2d6cb5] {
+  "messages_id" integer [pk]
+  "user_one_id" bigint [not null]
+  "user_two_id" bigint [not null]
+  "message_content" varchar [not null]
+  "message_date" timestamptz [not null]
+}
+
+Table "Matches" [headercolor: #2c7a4b] {
+  "match_id" integer [pk]
+  "game" varchar [not null]
+  "mode" varchar [not null]
+  "summary" jsonb [not null]
+  "ended_by" varchar
+  "level" varchar
+  "ball_speed" float
+  "seconds_played" float
+  "arena" varchar
+  "style" varchar
+  "user_one" bigint
+  "user_two" bigint
+  "score_user_one" integer [not null]
+  "score_user_two" integer [not null]
+  "match_start" timestamptz [not null]
+  "match_end" timestamptz [not null]
+  "tackle_user_one" integer [not null]
+  "tackle_user_two" integer [not null]
+}
+
+Table "MatchPlayers" [headercolor: #2c7a4b] {
+  "id" bigint [pk]
+  "match_id" integer [not null]
+  "seat" smallint [not null]
+  "user_id" bigint
+  "name" varchar [not null]
+  "is_computer" boolean [not null]
+  "score" integer [not null]
+  "hits" integer [not null]
+  "is_winner" boolean [not null]
+  "top_ball_speed" float
+  "paddle_distance" float
+  "pauses" smallint
+  "disconnects" smallint
+  "experience_gained" integer
+  "level_after" float
+  "hit_zones" jsonb
+  "conceded_zones" jsonb
+  "character" varchar
+  "attacks" smallint
+  "orbs" smallint
+
+  indexes {
+    ("match_id", "seat") [unique]
+  }
+}
+
+Table "Tournaments" [headercolor: #2c7a4b] {
+  "tournament_id" integer [pk]
+  "tournament_name" varchar [unique, not null]
+  "tournament_start" timestamptz [not null]
+  "tournament_end" timestamptz
+  "crated_by_me" boolean [not null]
+  "created_by_id" bigint
+  "image_url" varchar [not null]
+  "game_difficulty" integer [not null]
+  "style" varchar [not null]
+  "participantsJoined" integer [not null]
+}
+
+Table "TournamentsMatches" [headercolor: #2c7a4b] {
+  "id" integer [pk]
+  "tournament_id" integer [not null]
+  "match_id" integer [not null]
+  "tournament_round" varchar [not null]
+
+  indexes {
+    ("tournament_id", "match_id") [unique]
+  }
+}
+
+Table "Achievements" [headercolor: #2c7a4b] {
+  "achievement_id" integer [pk]
+  "achievement_name" varchar [unique, not null]
+  "achievement_type" varchar [not null]
+}
+
+Table "UserAchievements" [headercolor: #2c7a4b] {
+  "id" integer [pk]
+  "user_id" bigint [not null]
+  "achievement_id" integer [not null]
+  "achive_date" timestamptz [not null]
+
+  indexes {
+    ("user_id", "achievement_id") [unique]
+  }
+}
+
+Table "GameTable" [headercolor: #2c7a4b] {
+  "user" bigint [not null]
+  "game_table" integer [pk]
+  "table_color" varchar [not null]
+  "ball_color" varchar [not null]
+  "paddle_color" varchar [not null]
+  "table_position" varchar [not null]
+  "game_difficulty" integer [not null]
+}
+
+Table "HockeyRatings" [headercolor: #2c7a4b] {
+  "user_id" bigint [pk]
+  "rating" integer [not null]
+  "best" integer [not null]
+  "played" integer [not null]
+  "wins" integer [not null]
+  "updated_at" timestamptz [not null]
+}
+
+Table "ScoreContracts" [headercolor: #2c7a4b] {
+  "id" bigint [pk]
+  "chain_id" bigint [not null]
+  "owner" varchar [not null]
+  "transaction" varchar [not null]
+  "address" varchar [not null]
+}
+
+Table "ScoreRecords" [headercolor: #2c7a4b] {
+  "id" bigint [pk]
+  "contract_id" bigint [not null]
+  "tournament_id" integer [not null]
+  "transaction" varchar [not null]
+  "block" bigint
+  "recorded_at" timestamptz
+
+  indexes {
+    ("contract_id", "tournament_id") [unique]
+  }
+}
+
+Table "PlayerSecrets" [headercolor: #2c7a4b] {
+  "id" bigint [pk]
+  "tournament_id" integer [not null]
+  "user_id" bigint [not null]
+  "secret" varchar [not null]
+
+  indexes {
+    ("tournament_id", "user_id") [unique]
+  }
+}
+
+Table "PlayerMatchStats" [headercolor: #7a4fb5] {
+  "player_id" bigint [pk]
+  "points" smallint [not null]
+  "points_won" smallint [not null]
+  "rally_hits" integer [not null]
+  "rally_seconds" float [not null]
+  "longest_rally_won" integer [not null]
+  "long_rallies" smallint [not null]
+  "long_rallies_won" smallint [not null]
+  "winners" smallint [not null]
+  "openings" smallint [not null]
+  "openings_missed" smallint [not null]
+  "late_touches" smallint [not null]
+  "fastest_point" float
+  "best_run" smallint [not null]
+  "biggest_lead" smallint [not null]
+  "biggest_deficit" smallint [not null]
+  "match_points" smallint [not null]
+  "match_points_saved" smallint [not null]
+  "scored_first" boolean [not null]
+}
+
+Table "RankHistory" [headercolor: #7a4fb5] {
+  "id" bigint [pk]
+  "user_id" bigint [not null]
+  "day" date [not null]
+  "rank" integer [not null]
+
+  indexes {
+    ("user_id", "day") [unique]
+  }
+}
+
+Ref: "Friendship"."user_from" > "authentication_users"."id"
+Ref: "Friendship"."user_to" > "authentication_users"."id"
+Ref: "Notification"."user" > "authentication_users"."id"
+Ref: "Messages"."user_one_id" > "authentication_users"."id"
+Ref: "Messages"."user_two_id" > "authentication_users"."id"
+Ref: "Matches"."user_one" > "authentication_users"."id"
+Ref: "Matches"."user_two" > "authentication_users"."id"
+Ref: "MatchPlayers"."match_id" > "Matches"."match_id"
+Ref: "MatchPlayers"."user_id" > "authentication_users"."id"
+Ref: "Tournaments"."created_by_id" > "authentication_users"."id"
+Ref: "TournamentsMatches"."tournament_id" > "Tournaments"."tournament_id"
+Ref: "TournamentsMatches"."match_id" > "Matches"."match_id"
+Ref: "UserAchievements"."user_id" > "authentication_users"."id"
+Ref: "UserAchievements"."achievement_id" > "Achievements"."achievement_id"
+Ref: "GameTable"."user" > "authentication_users"."id"
+Ref: "HockeyRatings"."user_id" - "authentication_users"."id"
+Ref: "ScoreRecords"."contract_id" > "ScoreContracts"."id"
+Ref: "ScoreRecords"."tournament_id" > "Tournaments"."tournament_id"
+Ref: "PlayerSecrets"."tournament_id" > "Tournaments"."tournament_id"
+Ref: "PlayerSecrets"."user_id" > "authentication_users"."id"
+Ref: "PlayerMatchStats"."player_id" - "MatchPlayers"."id"
+Ref: "RankHistory"."user_id" > "authentication_users"."id"
+
+TableGroup accounts {
+  "authentication_users"
+}
+
+TableGroup games {
+  "Matches"
+  "MatchPlayers"
+  "Tournaments"
+  "TournamentsMatches"
+  "Achievements"
+  "UserAchievements"
+  "GameTable"
+  "HockeyRatings"
+  "ScoreContracts"
+  "ScoreRecords"
+  "PlayerSecrets"
+}
+
+TableGroup social {
+  "Friendship"
+  "Notification"
+  "Messages"
+}
+
+TableGroup statistics {
+  "PlayerMatchStats"
+  "RankHistory"
+}

@@ -1,0 +1,36 @@
+{# Errors of the pages Django makes itself, such as the admin site. The game has its own in the front end. #}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{% endblock %} | Val Pong</title>
+    <style>
+      body {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        box-sizing: border-box;
+        min-height: 100vh;
+        margin: 0;
+        padding: 48px 24px;
+        background: #0d0d17;
+        color: #ffebeb;
+        font-family: Tektur, system-ui, sans-serif;
+        text-align: center;
+      }
+      .code { margin: 0; color: #ff4755; font-size: clamp(7rem, 24vw, 15rem); font-weight: 900; line-height: 0.8; }
+      h1 { margin: 12px 0 0; font-size: 2.2rem; line-height: 1; text-transform: uppercase; }
+      .message { max-width: 46ch; margin: 0; color: #a9a8bd; line-height: 1.5; }
+      a { color: #ff858d; }
+    </style>
+  </head>
+  <body>
+    <p class="code" aria-hidden="true">{% block code %}{% endblock %}</p>
+    <h1>{% block heading %}{% endblock %}</h1>
+    <p class="message">{% block message %}{% endblock %}</p>
+    <a href="/admin/">Back to the admin site</a>
+  </body>
+</html>

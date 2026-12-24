@@ -1,0 +1,34 @@
+# The public door of a hosted copy. Caddy gets and renews the certificates by itself. The game still
+# goes through the firewall in Nginx. Grafana and Kibana ask for their own password.
+{
+	servers {
+		protocols h1 h2
+	}
+}
+
+{$SITE_DOMAIN} {
+	reverse_proxy https://nginx:8443 {
+		header_up Host {host}
+		transport http {
+			tls_insecure_skip_verify # Nginx signs its own certificate, inside Docker
+		}
+	}
+}
+
+grafana.{$SITE_DOMAIN} {
+	reverse_proxy https://grafana:3002 {
+		header_up Host {host}
+		transport http {
+			tls_insecure_skip_verify
+		}
+	}
+}
+
+kibana.{$SITE_DOMAIN} {
+	reverse_proxy https://kibana:5601 {
+		header_up Host {host}
+		transport http {
+			tls_insecure_skip_verify
+		}
+	}
+}

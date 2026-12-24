@@ -15,35 +15,64 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 
+import secrets
+
+from django.conf import settings
 from django.contrib import admin
 from django.urls import path, include, re_path
-from rest_framework_simplejwt.views import (
-    TokenObtainPairView,
-    TokenRefreshView,
-)
 from drf_spectacular.views import (
     SpectacularAPIView,
     SpectacularRedocView,
     SpectacularSwaggerView,
 )
 from django.http import JsonResponse
+from django.views import defaults
+from django_prometheus.exports import ExportToDjangoView
+
+from . import calls
+from .services import CURRENT, SERVICES, running
 
 def default_handler(request, *args, **kwargs):
     return JsonResponse({"error": ["Not found"]}, status=404)
 
+def server_error(request):
+    """The front end reads JSON, and people read the admin site."""
+    if request.path.startswith("/admin/"):
+        return defaults.server_error(request)
+    return JsonResponse({"error": ["Something went wrong on the server"]}, status=500)
+
+def metrics(request):
+    token = settings.METRICS_TOKEN
+    if token and not secrets.compare_digest(
+        request.headers.get("Authorization", "").encode(), f"Bearer {token}".encode()
+    ):
+        return JsonResponse({"error": ["Unauthorized"]}, status=401)
+    return ExportToDjangoView(request)
+
+def health(request):
+    return JsonResponse({"status": "ok"})
+
+handler500 = "ft_transcendence.urls.server_error"
+
+def get_api_urls(services):
+    return [path("api/", include(module)) for service in services for module in service.urls]
+
+# One reference for all services, whichever of them shows it.
+schema = SpectacularAPIView.as_view(urlconf=get_api_urls(SERVICES.values()))
+
 urlpatterns = [
+    path("api/health", health, name="health"),
     path("admin/", admin.site.urls),
-    path("api/", include("authentication.urls")),
-    path("api/", include("dashboards.urls")),
-    path("api/", include("game.urls")),
-    path("api/", include("compu_ai.urls")),
-    path("api/", include("chat.urls")),
-    path("api/token", TokenObtainPairView.as_view(), name="token_obtain_pair"),
-    path("api/refresh", TokenRefreshView.as_view(), name="token_refresh"),
-    path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
+    *get_api_urls(running()),
+    path("api/schema/", schema, name="schema"),
     path("api/schema/swagger/", SpectacularSwaggerView.as_view(url_name="schema"), name="swagger"),
     path( "api/schema/redoc/", SpectacularRedocView.as_view(url_name="schema"), name="redoc"),
-    path("", include("django_prometheus.urls")),
-    # re_path(r"^.*$", default_handler),
-    re_path(r'^(?!admin).*$', default_handler),
 ]
+
+if CURRENT:
+    urlpatterns.append(path("internal/<str:name>", calls.answer, name="internal"))
+
+if settings.METRICS_ENABLED:
+    urlpatterns.append(path("metrics", metrics, name="prometheus-django-metrics"))
+
+urlpatterns.append(re_path(r'^(?!admin).*$', default_handler))

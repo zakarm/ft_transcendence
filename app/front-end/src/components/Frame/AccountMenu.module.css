@@ -1,0 +1,62 @@
+.account {
+  flex: 1;
+  min-width: 0;
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 4px;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  text-align: start;
+  cursor: pointer;
+}
+
+.toggle:hover {
+  background: var(--surface-2);
+}
+
+.picture {
+  position: relative;
+  flex: none;
+}
+
+.picture::after {
+  content: '';
+  position: absolute;
+  inset-inline-end: -1px;
+  bottom: 0;
+  width: 13px;
+  height: 13px;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  background: var(--jade);
+}
+
+.name {
+  font-weight: 700;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 210px;
+  min-height: 44px;
+}
+
+.item svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--muted);
+}
+
+.label {
+  flex: 1;
+}

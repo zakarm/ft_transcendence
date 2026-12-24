@@ -1,0 +1,43 @@
+.radar {
+  display: block;
+  width: 100%;
+  max-width: 480px;
+  margin-inline: auto;
+}
+
+.radar path,
+.radar line {
+  fill: none;
+}
+
+.radar .edge {
+  fill: var(--bg);
+  stroke: var(--line);
+}
+
+.ring {
+  stroke: var(--line);
+}
+
+.average {
+  stroke: var(--muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+
+.radar .shape {
+  fill: color-mix(in srgb, var(--jade) 32%, transparent);
+  stroke: var(--jade);
+  stroke-width: 2.5;
+}
+
+.radar .mark {
+  fill: var(--honor);
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+
+.radar text {
+  fill: var(--soft);
+  font-size: 14px;
+}

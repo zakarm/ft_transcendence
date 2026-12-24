@@ -1,0 +1,41 @@
+.hint {
+  --cut: 8px;
+  --edge: var(--line-strong);
+  position: fixed;
+  z-index: 2000;
+  max-width: min(280px, calc(100vw - 16px));
+  padding-block: 7px;
+  padding-inline: 12px 14px;
+  background: var(--edge);
+  clip-path: var(--cut-corner);
+  color: var(--text);
+  font-size: 0.88rem;
+  line-height: 1.35;
+  pointer-events: none;
+  overflow-wrap: anywhere;
+  animation: appear var(--fast) var(--ease-out);
+}
+
+.hint::before {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  background: var(--surface-3);
+  clip-path: var(--cut-corner);
+}
+
+.problem {
+  --edge: var(--red);
+}
+
+.problem::before {
+  inset-block: 1px;
+  inset-inline: 4px 1px;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}

@@ -1,0 +1,636 @@
+/* Panel. The frame is drawn behind the content, so menus can still overflow it. */
+.panel {
+  --cut: 18px;
+  --frame: var(--line);
+  --mark: var(--red);
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  padding: 20px;
+}
+
+.panel::before,
+.panel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--frame);
+  clip-path: var(--cut-corner);
+}
+
+.panel::after {
+  inset: 1px;
+  background: var(--panel-fill, linear-gradient(var(--panel-light), var(--surface) 120px));
+}
+
+/* A double gold frame, for what the player earned */
+.panel.gilded {
+  --frame: var(--gold-edge);
+  --mark: var(--gold);
+}
+
+/* Raises the top of a gold frame to a point. For the one panel a screen is about. */
+.panel.crowned::before {
+  --peak: 7px;
+  top: calc(-1 * var(--peak));
+  clip-path: polygon(
+    0 var(--peak),
+    calc(50% - 26px) var(--peak),
+    50% 0,
+    calc(50% + 26px) var(--peak),
+    100% var(--peak),
+    100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%,
+    0 100%
+  );
+}
+
+[dir='rtl'] .panel.crowned::before {
+  clip-path: polygon(
+    0 var(--peak),
+    calc(50% - 26px) var(--peak),
+    50% 0,
+    calc(50% + 26px) var(--peak),
+    100% var(--peak),
+    100% 100%,
+    var(--cut) 100%,
+    0 calc(100% - var(--cut))
+  );
+}
+
+.panel.gilded::after {
+  outline: 1px solid rgb(201 168 106 / 0.35);
+  outline-offset: -6px;
+}
+
+.panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.panel-title {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 750;
+  line-height: calc(1 * var(--tall));
+  text-transform: uppercase;
+}
+
+/* A leaning mark starts the title of a panel, like the paddle in the logo */
+.panel > .panel-title,
+.panel-head > .panel-title {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.panel > .panel-title::before,
+.panel-head > .panel-title::before {
+  content: '';
+  flex: none;
+  width: 5px;
+  height: 17px;
+  background: var(--mark, var(--red));
+  transform: skewX(calc(-14deg * var(--flip)));
+}
+
+/* The top of a page that has one thing to say: a picture behind the words, in the gold frame. Set "--art". */
+.page-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 24px 32px;
+  min-height: 226px;
+  padding: 28px 36px;
+}
+
+.panel.page-hero::after {
+  background:
+    linear-gradient(var(--to-end), var(--surface) 26%, rgb(22 22 37 / 0.72) 58%, rgb(22 22 37 / 0.2)),
+    var(--art, none) 80% 50% / cover,
+    var(--surface);
+}
+
+/* A link beside a title */
+.panel-link {
+  color: var(--soft);
+  font-weight: 600;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 5px;
+}
+
+.panel-link:hover {
+  color: var(--text);
+}
+
+/* A choice between a few short words. The chosen one has a red foot, like an open tab. */
+.segments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.segments > :is(label, button) {
+  --cut: 9px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 40px;
+  padding: 4px 15px;
+  border: 0;
+  background: var(--surface-2);
+  clip-path: var(--cut-corner);
+  color: var(--muted);
+  font-size: 0.95rem;
+  font-weight: 650;
+  cursor: pointer;
+  transition: color var(--fast) ease;
+}
+
+.segments > :is(label, button):hover {
+  color: var(--text);
+}
+
+.segments input {
+  position: absolute;
+  opacity: 0;
+}
+
+.segments > :is(label:has(:checked), button[aria-pressed='true']) {
+  background: linear-gradient(0deg, var(--red) 3px, var(--surface-3) 3px);
+  color: var(--text);
+}
+
+.segments > label:has(:focus-visible) {
+  box-shadow: inset 0 0 0 2px var(--text);
+}
+
+.segments > button:focus-visible {
+  outline-offset: -3px;
+}
+
+.segments:disabled > label {
+  cursor: default;
+}
+
+.segments:disabled > label:not(:has(:checked)) {
+  opacity: 0.45;
+}
+
+.empty {
+  margin: 0;
+  padding: 32px 16px;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* The loader's table, with the ball at rest */
+.empty::before {
+  content: '';
+  display: block;
+  width: 72px;
+  height: 26px;
+  margin: 0 auto 14px;
+  background:
+    linear-gradient(var(--red), var(--red)) 0 30% / 4px 18px,
+    linear-gradient(var(--jade), var(--jade)) 100% 70% / 4px 18px,
+    radial-gradient(circle, var(--muted) 4px, transparent 4.5px) 50% 100% / 9px 9px,
+    linear-gradient(var(--line-strong), var(--line-strong)) 50% 100% / 100% 1px;
+  background-repeat: no-repeat;
+}
+
+.avatar {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--surface-3);
+}
+
+/* Buttons. On hover the lighter color cuts across from the left. */
+.button {
+  --fill: var(--red);
+  --fill-hover: var(--red-hover);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 24px;
+  border: 0;
+  background: linear-gradient(105deg, var(--fill-hover) 50%, var(--fill) calc(50% + 1px)) 100% 0 / 250% 100%;
+  clip-path: var(--cut-corner);
+  color: var(--on-red);
+  font-size: 1.05rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-position var(--base) var(--ease-out),
+    scale var(--fast) var(--ease-out);
+}
+
+.button:hover {
+  color: var(--on-red);
+}
+
+/* A tap would leave the hover color behind on a touch screen */
+@media (hover: hover) {
+  .button:hover {
+    background-position: 0 0;
+  }
+}
+
+.button:active {
+  scale: 0.97;
+}
+
+.button.quiet {
+  --fill: var(--surface-2);
+  --fill-hover: var(--surface-3);
+}
+
+.button.quiet,
+.button.quiet:hover {
+  color: var(--text);
+}
+
+.button:focus-visible {
+  outline-offset: -4px;
+  outline-color: currentColor;
+}
+
+.button.small {
+  --cut: 9px;
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 0.88rem;
+}
+
+.button:disabled {
+  --fill: var(--surface-2);
+  --fill-hover: var(--surface-2);
+  color: var(--muted);
+  cursor: not-allowed;
+  scale: none;
+}
+
+/* The one button a screen is about. A gold frame sets it apart from every other red button. */
+.button.hero {
+  position: relative;
+  isolation: isolate;
+  min-height: 64px;
+  padding: 0 52px;
+  background: var(--gold-edge);
+  font-size: 1.4rem;
+}
+
+.button.hero::before,
+.button.hero::after {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  background: var(--bg);
+  clip-path: var(--cut-corner);
+}
+
+.button.hero::after {
+  --cut: 12px;
+  inset: 5px;
+  background: linear-gradient(105deg, var(--fill-hover) 50%, var(--fill) calc(50% + 1px)) 58% 0 / 250% 100%;
+  transition: background-position var(--base) var(--ease-out);
+}
+
+.button.hero:focus-visible {
+  outline-offset: -9px;
+}
+
+@media (hover: hover) {
+  .button.hero:hover::after {
+    background-position: 0 0;
+  }
+}
+
+.icon-button {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  font-size: 1.25rem;
+  cursor: pointer;
+  transition:
+    background-color var(--fast) ease,
+    scale var(--fast) var(--ease-out);
+}
+
+.icon-button:hover {
+  background: var(--surface-2);
+}
+
+.icon-button:active {
+  scale: 0.94;
+}
+
+/* What the colors of a chart mean */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  color: var(--soft);
+  font-size: 0.9rem;
+}
+
+.key {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.key::before {
+  content: '';
+  width: 11px;
+  height: 11px;
+  background: var(--jade);
+}
+
+.key.lost::before {
+  background: var(--red);
+}
+
+.key.average::before {
+  width: 20px;
+  height: 0;
+  border-top: 2px dashed var(--muted);
+  background: none;
+}
+
+/* A line under a chart */
+.chart-note {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* Fields */
+.field {
+  display: block;
+  min-width: 0;
+}
+
+.field > span,
+.field > label,
+.field-label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.text-input {
+  min-width: 0;
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  color: var(--text);
+  outline: none;
+  transition: border-color var(--fast) ease;
+}
+
+.text-input:disabled {
+  opacity: 0.5;
+}
+
+.text-input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.text-input:hover {
+  border-color: var(--line-strong);
+}
+
+.text-input:focus {
+  border-color: var(--text);
+}
+
+.text-input:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: -1px;
+}
+
+textarea.text-input {
+  height: auto;
+  min-height: 46px;
+}
+
+/* The browser paints fields that it filled in by itself */
+.text-input:autofill,
+.text-input:autofill:hover {
+  box-shadow: inset 0 0 0 100px var(--surface-3);
+  caret-color: var(--text);
+  -webkit-text-fill-color: var(--text);
+}
+
+select.text-input {
+  overflow: hidden;
+  padding-inline-end: 38px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  appearance: none;
+  background: url('/assets/images/icons/chevron.svg') right 13px center / 14px no-repeat var(--surface-2);
+  cursor: pointer;
+}
+
+[dir='rtl'] select.text-input {
+  background-position: left 13px center;
+}
+
+select.text-input option {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+/* Browsers that let a page draw the open list. The others show it dark, in their own shape. */
+@supports (appearance: base-select) {
+  select.text-input,
+  select.text-input::picker(select) {
+    appearance: base-select;
+  }
+
+  select.text-input {
+    display: flex;
+    align-items: center;
+  }
+
+  select.text-input::picker-icon {
+    display: none;
+  }
+
+  select.text-input::picker(select) {
+    max-height: 320px;
+    margin-top: 4px;
+    padding: 6px 0;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--surface-2);
+    box-shadow: 0 12px 32px rgb(0 0 0 / 0.45);
+  }
+
+  select.text-input option {
+    min-height: 40px;
+    padding: 0 14px;
+  }
+
+  select.text-input option:hover,
+  select.text-input option:focus-visible {
+    outline: none;
+    background: var(--surface-3);
+  }
+
+  select.text-input option:checked {
+    box-shadow: inset calc(3px * var(--flip)) 0 0 var(--red);
+  }
+
+  select.text-input option::checkmark {
+    display: none;
+  }
+}
+
+input[type='search']::-webkit-search-cancel-button {
+  filter: invert(1);
+}
+
+input[type='file'].imageInput {
+  display: none;
+}
+
+.range {
+  width: 100%;
+  height: 24px;
+  appearance: none;
+  background: linear-gradient(var(--surface-3), var(--surface-3)) center / 100% 6px no-repeat;
+  cursor: pointer;
+}
+
+/* The two rules can't share a selector: a browser skips the whole list when it doesn't know one of them */
+.range::-webkit-slider-thumb {
+  width: 14px;
+  height: 24px;
+  appearance: none;
+  background: var(--red);
+}
+
+.range::-moz-range-thumb {
+  width: 14px;
+  height: 24px;
+  border: 0;
+  border-radius: 0;
+  background: var(--red);
+}
+
+.range:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+input[type='color'] {
+  border-radius: var(--radius);
+}
+
+input[type='color']::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+input[type='color']::-webkit-color-swatch {
+  border: 0;
+  border-radius: 0;
+}
+
+input[type='color']::-moz-color-swatch {
+  border: 0;
+  border-radius: 0;
+}
+
+.range-labels {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+/* Result chips: always a word, never color alone */
+.result {
+  display: inline-block;
+  min-width: 52px;
+  padding: 3px 8px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.result.win {
+  background: rgb(39 178 153 / 0.16);
+  box-shadow: inset 0 2px var(--jade);
+  color: var(--jade-text);
+}
+
+.result.loss {
+  background: rgb(255 71 85 / 0.15);
+  box-shadow: inset 0 -2px var(--red);
+  color: var(--red-text);
+}
+
+/* A long label takes two lines on the smallest phones */
+@media (max-width: 359px) {
+  .button {
+    padding: 0 16px;
+    white-space: normal;
+    text-align: center;
+  }
+}
+
+/* Numbers in a row under a chart or a rank */
+.footnotes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 20px;
+  padding-top: 14px;
+  margin: 16px 0 0;
+  border-top: 1px solid var(--line);
+}
+
+.footnotes dt {
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+.footnotes dd {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: calc(1.2 * var(--tall));
+}

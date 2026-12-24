@@ -1,0 +1,145 @@
+/* Tektur, for everything: its cut corners are the shape of the whole interface */
+@font-face {
+  font-family: 'Tektur';
+  src: url('/fonts/tektur.woff2') format('woff2');
+  font-weight: 400 900;
+  font-stretch: 75% 100%;
+  font-display: swap;
+}
+
+/* Accented letters outside Western Europe. Browsers only load it for a page that has some. */
+@font-face {
+  font-family: 'Tektur';
+  src: url('/fonts/tektur-ext.woff2') format('woff2');
+  font-weight: 400 900;
+  font-stretch: 75% 100%;
+  font-display: swap;
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+1E00-1EFF, U+20A0-20AB, U+20AD-20C0;
+}
+
+/* Arabic letters. Tektur has none, and Changa is as square and as heavy. */
+@font-face {
+  font-family: 'Changa';
+  src: url('/fonts/changa-arabic.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+FB50-FDFF,
+    U+FE70-FE74, U+FE76-FEFC;
+}
+
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+  scrollbar-color: var(--surface-3) transparent;
+  scrollbar-width: thin;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-stretch: 86%;
+  accent-color: var(--red);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--red);
+  color: var(--on-red);
+}
+
+a {
+  color: var(--red-text);
+}
+
+button {
+  color: inherit;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-stretch: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.truncate {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A match looks the same in every language, so its parts keep their sides. The words in them don't. */
+[dir='rtl'] [dir='ltr'] {
+  text-align: left;
+}
+
+[dir='rtl'] [dir='ltr'] :is(p, strong, span, button, label) {
+  unicode-bidi: plaintext;
+}
+
+/* Page scaffold */
+.page {
+  width: 100%;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 32px clamp(16px, 3vw, 40px) 48px;
+}
+
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-bottom: 24px;
+}
+
+.page-title {
+  margin: 0;
+  font-size: clamp(1.8rem, 1.4rem + 1.6vw, 2.9rem);
+  font-weight: 850;
+  line-height: calc(1 * var(--tall));
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+/* On a phone the bar at the top already names these pages */
+@media (max-width: 767px) {
+  .page-title.in-bar:not(:focus) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/* Numbers and names that a player earned */
+.honor {
+  color: var(--honor);
+  font-weight: 700;
+}
+
+/* Instructions for a keyboard, or for a touch screen */
+.by-touch {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .by-touch {
+    display: revert;
+  }
+
+  .by-key {
+    display: none !important;
+  }
+}

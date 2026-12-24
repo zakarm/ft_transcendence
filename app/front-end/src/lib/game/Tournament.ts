@@ -1,3 +1,5 @@
+import type { Style } from './arsenal';
+
 export interface Tournament_User {
   name: string;
   photoUrl: string;
@@ -38,6 +40,8 @@ export interface LocalTournamentProps {
   player_7: string;
   player_8: string;
   difficulty: string;
+  /** Tournaments from before there was a choice have none. */
+  style?: Style;
   date: string;
   Participants: number;
   data: Tournament_stage;

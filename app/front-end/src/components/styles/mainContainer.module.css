@@ -1,109 +1,192 @@
-@media (max-width: 250px) {
-  .mainContainer {
-    width: 250px;
-    overflow: hidden;
-    overflow-x: hidden;
-    margin: 0;
-    padding: 0;
-  }
+.shell {
+  /* What the frame takes from each side, for what is placed on the screen instead of the page */
+  --frame-left: 14.5rem;
+  --frame-right: 0px;
+  --frame-bottom: 0px;
+  display: grid;
+  grid-template-columns: var(--frame-left) minmax(0, 1fr);
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--bg);
 }
 
-@media (max-height: 390px) {
-  .mainContainer {
-    height: 390px;
-    overflow-x: hidden;
-    overflow: hidden;
-    margin: 0;
-    padding: 0;
-  }
+[dir='rtl'] .shell {
+  --frame-right: 14.5rem;
+  --frame-left: 0px;
+  grid-template-columns: var(--frame-right) minmax(0, 1fr);
 }
 
-.drag_class:hover {
-  border: 1px solid white;
-  box-shadow: #383838 0 0px 20px 0;
-  box-sizing: border-box;
-  opacity: 1;
+.topbar,
+.dock {
+  display: none;
 }
 
-.loadingMessage {
-  margin-top: 1rem;
-}
-
-.darkBackground {
-  background-color: #161625;
-  color: #fff;
-}
-
-.spinnerContainer {
+.sidebar {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-direction: column;
+  min-height: 0;
+  padding: 20px 12px 12px;
+  border-inline-end: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.brand {
+  display: flex;
   align-items: center;
-  justify-content: center;
-  height: 100vh;
-  width: 100vw;
-  backdrop-filter: blur(5px);
+  gap: 12px;
+  padding: 0 6px;
+  margin-bottom: 28px;
+  font-size: 1.4rem;
+  text-decoration: none;
 }
 
-.sidebar_toggle {
-  background-color: #161625;
+.brand img {
+  flex: none;
 }
 
-.spinnerOverlay {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 1000;
+.me {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
 }
 
-.containerRelative {
+/* The far corner of a table shows faintly behind every page. It stays still while the page scrolls. */
+.main {
+  background: url('/assets/images/art/court.svg') right top / min(1100px, 100%) auto no-repeat;
   position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
-.toglle {
-  display: none;
-}
+@media (max-width: 1279px) {
+  .shell {
+    --frame-left: 84px;
+  }
 
-.slider {
-  display: none;
-}
+  [dir='rtl'] .shell {
+    --frame-right: 84px;
+  }
 
-.close_btn {
-  color: #f4e6e6;
+  .sidebar {
+    padding-inline: 0;
+  }
+
+  .brand {
+    justify-content: center;
+    padding: 0;
+  }
+
+  .brand > :not(img) {
+    display: none;
+  }
+
+  .me {
+    flex-direction: column;
+  }
+
+  .me > :first-child {
+    flex: none;
+  }
+
+  .me button > :global(.truncate) {
+    display: none;
+  }
 }
 
 @media (max-width: 767px) {
-  .toglle {
-    display: block;
-    position: fixed;
-    bottom: 30px;
-    right: 30px;
-    border-radius: 25px;
-    box-shadow: white 0 0px 20px 0;
-    box-sizing: border-box;
-    opacity: 1;
-    cursor: pointer;
-    z-index: 10;
+  .shell,
+  [dir='rtl'] .shell {
+    --frame-left: 0px;
+    --frame-right: 0px;
+    --frame-bottom: calc(64px + env(safe-area-inset-bottom));
+    grid-template-rows: 56px minmax(0, 1fr) var(--frame-bottom);
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .slider {
+  .topbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-inline: 14px 8px;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface);
+  }
+
+  .topbar > span {
+    flex: 1;
+    font-size: 1.4rem;
+    font-stretch: 75%;
+    font-weight: 850;
+    text-transform: uppercase;
+  }
+
+  .topbar button > :global(.truncate) {
+    display: none;
+  }
+
+  .topbar > :last-child {
+    flex: none;
+  }
+
+  .sidebar {
+    display: none;
+  }
+
+  .dock {
     display: block;
-    position: fixed;
-    top: 50%;
-    right: 0;
-    transform: translateY(-50%);
-    border-radius: 25px 0 25px 25px;
-    background-color: #161625;
-    border: 1px solid white;
-    background-color: 161625;
-    cursor: pointer;
-    height: 64px;
+    border-top: 1px solid var(--line);
+    background: var(--surface);
+  }
+
+  .match,
+  [dir='rtl'] .match {
+    --frame-bottom: 0px;
+    grid-template-rows: 56px minmax(0, 1fr);
+  }
+
+  .match .dock {
+    display: none;
   }
 }
 
-@media (max-height: 500px) {
-  .logo {
-    height: 30px;
-    width: 30px;
+/* A phone on its side is short, so the menu stands at the side. An open keyboard makes an upright phone short too. */
+@media (max-height: 480px) and (min-width: 560px) and (max-width: 960px) {
+  .shell {
+    --frame-left: 60px;
+    --frame-bottom: 0px;
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: 60px minmax(0, 1fr);
+  }
+
+  [dir='rtl'] .shell {
+    --frame-right: 60px;
+    --frame-bottom: 0px;
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: 60px minmax(0, 1fr);
+  }
+
+  .topbar,
+  .dock,
+  .brand {
+    display: none;
+  }
+
+  .sidebar {
+    display: flex;
+    padding-block: 4px;
+    overflow-y: auto;
+  }
+
+  .me {
+    gap: 0;
+    padding-top: 0;
   }
 }

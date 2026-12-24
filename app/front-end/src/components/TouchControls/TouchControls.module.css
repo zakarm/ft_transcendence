@@ -1,0 +1,93 @@
+.controls {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .controls {
+    position: absolute;
+    right: 16px;
+    bottom: 20px;
+    left: 16px;
+    z-index: 2;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    pointer-events: none;
+  }
+}
+
+.controls button {
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: rgb(44 49 67 / 0.85);
+  color: var(--text);
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.controls button:active {
+  background: var(--red);
+  color: var(--on-red);
+}
+
+.move {
+  width: 84px;
+  height: 84px;
+  clip-path: var(--cut-corner);
+  font-size: 2.2rem;
+}
+
+.pause {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  font-size: 1.2rem;
+}
+
+.pair {
+  display: flex;
+  gap: 8px;
+}
+
+.pair .move {
+  width: clamp(64px, 18vw, 84px);
+  height: 72px;
+}
+
+/* A phone on its side is short. The buttons then stay in the corners, beside the table. */
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) {
+  .controls {
+    right: 12px;
+    bottom: 12px;
+    left: 12px;
+  }
+
+  .pair {
+    flex-direction: column;
+  }
+
+  .pair .move {
+    width: 84px;
+    height: 64px;
+  }
+
+  .pause {
+    position: absolute;
+    right: 0;
+    bottom: 96px;
+    width: 44px;
+    height: 44px;
+  }
+
+  /* The buttons of two players need the whole height below it */
+  .pair ~ .pause {
+    position: fixed;
+    top: 8px;
+    right: 12px;
+    bottom: auto;
+  }
+}

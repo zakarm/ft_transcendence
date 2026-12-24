@@ -1,0 +1,197 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "Too many wrong attempts. Try again in 15 minutes."
+msgstr "Trop de tentatives incorrectes. Réessayez dans 15 minutes."
+
+msgid "Enter your 2FA code to confirm."
+msgstr "Saisissez votre code 2FA pour confirmer."
+
+msgid "Invalid 2FA code."
+msgstr "Code 2FA incorrect."
+
+msgid "Enter your current password to confirm."
+msgstr "Saisissez votre mot de passe actuel pour confirmer."
+
+msgid "Wrong password."
+msgstr "Mot de passe incorrect."
+
+msgid "Enter your 2FA code."
+msgstr "Saisissez votre code 2FA."
+
+msgid "Only alphabetic characters are allowed."
+msgstr "Seules les lettres sans accent sont autorisées."
+
+msgid "Username or display name can only contain alphanumeric characters and underscores."
+msgstr "Le nom d’utilisateur et le nom affiché ne peuvent contenir que des lettres sans accent, des chiffres, des espaces et des tirets bas."
+
+msgid "Wrong email or password."
+msgstr "E-mail ou mot de passe incorrect."
+
+msgid "Your sign-in has expired. Please sign in again."
+msgstr "Votre connexion a expiré. Connectez-vous à nouveau."
+
+msgid "No verified email on this GitHub account"
+msgstr "Ce compte GitHub n’a pas d’adresse e-mail vérifiée"
+
+#, python-format
+msgid "Failed to fetch user data from %s"
+msgstr "Impossible de récupérer votre compte auprès de %s"
+
+msgid "Email already exists"
+msgstr "Cette adresse e-mail est déjà utilisée"
+
+msgid "Token is valid"
+msgstr "Le jeton est valide"
+
+msgid "User not found"
+msgstr "Joueur introuvable"
+
+msgid "Username already exists"
+msgstr "Ce nom d’utilisateur est déjà pris"
+
+msgid "display_name already exists"
+msgstr "Ce nom affiché est déjà pris"
+
+msgid "2FA is already enabled"
+msgstr "La double authentification est déjà activée"
+
+msgid "User does not exist"
+msgstr "Ce joueur n’existe pas"
+
+msgid "Refresh token is required"
+msgstr "Le jeton de renouvellement est requis"
+
+msgid "Successfully logged out"
+msgstr "Vous êtes déconnecté"
+
+msgid "Invalid or expired refresh token"
+msgstr "Jeton de renouvellement invalide ou expiré"
+
+msgid "An unexpected error occurred"
+msgstr "Une erreur inattendue s’est produite"
+
+msgid "No code provided"
+msgstr "Aucun code fourni"
+
+msgid "Invalid credentials"
+msgstr "Identifiants incorrects"
+
+msgid "This account was deleted"
+msgstr "Ce compte a été supprimé"
+
+msgid "Friendship blocked"
+msgstr "Ce joueur est bloqué"
+
+msgid "Friendship removed"
+msgstr "Ami retiré"
+
+msgid "Friendship does not exist"
+msgstr "Vous n’êtes pas amis"
+
+msgid "Waiting for the other player to accept"
+msgstr "L’autre joueur n’a pas encore accepté"
+
+msgid "Friendship already accepted"
+msgstr "Vous êtes déjà amis"
+
+msgid "Friendship accepted"
+msgstr "Demande d’ami acceptée"
+
+msgid "You can't add yourself as a friend"
+msgstr "Vous ne pouvez pas vous ajouter comme ami"
+
+msgid "Friendship already exists"
+msgstr "Une demande existe déjà entre vous"
+
+msgid "Friendship Added"
+msgstr "Demande d’ami envoyée"
+
+msgid "Friend already blocked"
+msgstr "Ce joueur est déjà bloqué"
+
+msgid "Friend blocked"
+msgstr "Joueur bloqué"
+
+msgid "Friend is not blocked"
+msgstr "Ce joueur n’est pas bloqué"
+
+msgid "Friend unblocked"
+msgstr "Joueur débloqué"
+
+msgid "Notifications cleared"
+msgstr "Notifications effacées"
+
+msgid "You do not have permission to delete this notification"
+msgstr "Vous n’avez pas le droit de supprimer cette notification"
+
+msgid "Notification deleted"
+msgstr "Notification supprimée"
+
+msgid "Notification does not exist"
+msgstr "Cette notification n’existe pas"
+
+msgid "Choose a friend to invite."
+msgstr "Choisissez un ami à inviter."
+
+msgid "Four players can only play online or against computers."
+msgstr "À quatre, on ne peut jouer qu’en ligne ou contre des ordinateurs."
+
+msgid "Air hockey can't be played by two people on one device."
+msgstr "L’air hockey ne se joue pas à deux sur un seul appareil."
+
+msgid "Choose a direction."
+msgstr "Choisissez une direction."
+
+msgid "Match not found"
+msgstr "Match introuvable"
+
+msgid "You can only invite friends"
+msgstr "Vous ne pouvez inviter que des amis"
+
+msgid "Too many matches are running. Try again in a minute."
+msgstr "Trop de matchs sont en cours. Réessayez dans une minute."
+
+msgid "A part of the game can't be reached right now. Try again in a minute."
+msgstr "Une partie du jeu est injoignable pour le moment. Réessayez dans une minute."
+
+msgid "This can't be done now"
+msgstr "Ce n’est pas possible maintenant"
+
+msgid "Tournament with this name already exists."
+msgstr "Un tournoi porte déjà ce nom."
+
+msgid "Game difficulty accept only [0, 1, 2] values."
+msgstr "La difficulté doit être 0, 1 ou 2."
+
+msgid "User with this email already exists."
+msgstr "Cette adresse e-mail est déjà utilisée."
+
+msgid "This username is already taken."
+msgstr "Ce nom d’utilisateur est déjà pris."
+
+msgid "This display name is already taken."
+msgstr "Ce nom affiché est déjà pris."
+
+msgid "Scan the QR code before enabling 2FA."
+msgstr "Scannez le QR code avant d’activer la double authentification."
+
+msgid "This field may not be blank."
+msgstr "Ce champ ne peut pas être vide."
+
+msgid "Tournament created"
+msgstr "Tournoi créé"
+
+msgid "Settings updated"
+msgstr "Réglages enregistrés"
+
+msgid "This is not your username."
+msgstr "Ce n’est pas votre nom d’utilisateur."
+
+msgid "Finish your match or tournament first."
+msgstr "Terminez d’abord votre match ou votre tournoi."

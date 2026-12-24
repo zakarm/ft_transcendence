@@ -1,290 +1,244 @@
-from .room import RoomObject
-import sys
+"""A live tournament: eight players, four quarter-finals, two semi-finals and a final."""
+
+import asyncio
+import copy
+import logging
+from dataclasses import dataclass
+from typing import Any
+
+from channels.db import database_sync_to_async
+from django.utils import timezone
+
+from blockchain import publisher
+
+from .engine import registry
+from .engine.live import deliver, encode
+from .invitations import announce_tournament_match
+from .models import Match, Tournaments
+from .records import BALL_SPEEDS
+
+logger = logging.getLogger(__name__)
+
+PLAYERS = 8
+ROUNDS = {"quarter_final": 4, "semi_final": 2, "final": 1}
+EMPTY_SEAT = {"name": "", "photoUrl": "", "score": 0, "status": True}
+
+tournaments = {}
+
+
+class Abandoned(Exception):
+    """Both players of a match left, so nobody can go on to the next round."""
+
+
+@dataclass
+class Player:
+    user: Any
+    connection: Any
+    match: Any = None
+
+
+@database_sync_to_async
+def set_participants(tournament_id, count):
+    Tournaments.objects.filter(tournament_id=tournament_id).update(participantsJoined=count)
+
+
+@database_sync_to_async
+def set_end(tournament_id):
+    Tournaments.objects.filter(tournament_id=tournament_id).update(tournament_end=timezone.now())
+
+
+@database_sync_to_async
+def delete_tournament(tournament_id):
+    """Remove a tournament that nobody can win, with its matches."""
+    cup = Tournaments.objects.filter(tournament_id=tournament_id).first()
+    if cup:
+        links = cup.tournamentsmatches_set.all()
+        match_ids = list(links.values_list("match_id", flat=True))
+        links.delete()
+        Match.objects.filter(match_id__in=match_ids).delete()
+        cup.delete()
 
 
 class Tournament:
-    def __init__(self, tournament_id, tournament_name, difficulty, speed):
-        self.tournament_id = tournament_id
-        self.ended = False
-        self.started = False
-        self.players = []
-        self.games = {
-            "quarter_final": {
-                "match1": {
-                    "room": RoomObject(speed),
-                    "room_id": self.tournament_id + "quarter_final" + "match1",
-                },
-                "match2": {
-                    "room": RoomObject(speed),
-                    "room_id": self.tournament_id + "quarter_final" + "match2",
-                },
-                "match3": {
-                    "room": RoomObject(speed),
-                    "room_id": self.tournament_id + "quarter_final" + "match3",
-                },
-                "match4": {
-                    "room": RoomObject(speed),
-                    "room_id": self.tournament_id + "quarter_final" + "match4",
-                },
-            },
-            "semi_final": {
-                "match1": {
-                    "room": RoomObject(speed),
-                    "room_id": self.tournament_id + "semi_final" + "match1",
-                },
-                "match2": {
-                    "room": RoomObject(speed),
-                    "room_id": self.tournament_id + "semi_final" + "match2",
-                },
-            },
-            "final": {
-                "match1": {
-                    "room": RoomObject(speed),
-                    "room_id": self.tournament_id + "final" + "match1",
+    def __init__(self, details):
+        self.id = details.tournament_id
+        self.name = details.tournament_name
+        self.difficulty = details.game_difficulty
+        self.style = details.style
+        self.players = {}
+        self.spectators = set()
+        self.has_started = False
+        self.task = None
+        self.bracket = {
+            round_name: {
+                f"match{number}": {
+                    "user1": dict(EMPTY_SEAT),
+                    "user2": dict(EMPTY_SEAT),
                 }
-            },
+                for number in range(1, count + 1)
+            }
+            for round_name, count in ROUNDS.items()
         }
+        self.live = {}
 
-        self.winner = None
+    @property
+    def is_full(self):
+        return len(self.players) == PLAYERS
 
-        self.data = {
-            "tournament_name": tournament_name,
-            "difficulty": difficulty,
-            "quarter_final": {
-                "match1": {
-                    "user1": {"name": "", "photoUrl": "", "score": 0, "status": True},
-                    "user2": {"name": "", "photoUrl": "", "score": 0, "status": True},
-                },
-                "match2": {
-                    "user1": {"name": "", "photoUrl": "", "score": 0, "status": True},
-                    "user2": {"name": "", "photoUrl": "", "score": 0, "status": True},
-                },
-                "match3": {
-                    "user1": {"name": "", "photoUrl": "", "score": 0, "status": True},
-                    "user2": {"name": "", "photoUrl": "", "score": 0, "status": True},
-                },
-                "match4": {
-                    "user1": {"name": "", "photoUrl": "", "score": 0, "status": True},
-                    "user2": {"name": "", "photoUrl": "", "score": 0, "status": True},
-                },
-            },
-            "semi_final": {
-                "match1": {
-                    "user1": {"name": "", "photoUrl": "", "score": 0, "status": True},
-                    "user2": {"name": "", "photoUrl": "", "score": 0, "status": True},
-                },
-                "match2": {
-                    "user1": {"name": "", "photoUrl": "", "score": 0, "status": True},
-                    "user2": {"name": "", "photoUrl": "", "score": 0, "status": True},
-                },
-            },
-            "final": {
-                "match1": {
-                    "user1": {"name": "", "photoUrl": "", "score": 0, "status": True},
-                    "user2": {"name": "", "photoUrl": "", "score": 0, "status": True},
-                },
-            },
-        }
-
-    def is_ready(self):
-        try:
-            return len(self.players) == 8
-        except Exception as e:
-            print(f"An error occurred in is_ready: {e}", file=sys.stderr)
-
-    def add_player(self, player):
-        try:
-            self.players.append(player)
-        except Exception as e:
-            print(f"An error occurred in add_player: {e}", file=sys.stderr)
-
-    def reconect_player(self, player):
-        try:
-            for player_ in self.players:
-                if player_["email"] == player["email"]:
-                    match_id = player_["match_id"]
-                    player_["channel"] = player["channel"]
-                    game = self.get_room_game(match_id)
-                    if game is not None:
-                        game.reconecting_user(player_["channel"], player_["email"])
-        except Exception as e:
-            print(f"An error occurred in reconect_player: {e}", file=sys.stderr)
-
-    def is_joined(self, email):
-        try:
-            for player in self.players:
-                if player["email"] == email:
-                    return True
+    async def join(self, user, connection):
+        """Take a seat, or return to it. Returns False if there is none left."""
+        player = self.players.get(user.id)
+        if player:
+            player.connection = connection
+            if player.match:
+                player.match.connect(connection, user.id)
+                await player.match.welcome(user.id)
+                await player.match.catch_up(user.id)
+            return True
+        if self.is_full or self.has_started:
             return False
-        except Exception as e:
-            print(f"An error occurred in is_joined: {e}", file=sys.stderr)
+        self.players[user.id] = Player(user, connection)
+        if self.is_full:
+            self.has_started = True
+        await set_participants(self.id, len(self.players))
+        if self.has_started and not self.task:
+            self.task = asyncio.ensure_future(self.run())
+        return True
 
-    def set_player_match_id(self, email, match_id):
-        try:
-            for player in self.players:
-                if player["email"] == email:
-                    player["match_id"] = match_id
-        except Exception as e:
-            print(f"An error occurred in set_player_match_id: {e}", file=sys.stderr)
+    async def leave(self, user, connection):
+        player = self.players.get(user.id)
+        if player is None or player.connection is not connection:
+            return
+        player.connection = None
+        if not self.has_started:
+            # Free the seat for somebody else.
+            del self.players[user.id]
+            await set_participants(self.id, len(self.players))
+        elif player.match:
+            player.match.disconnect(connection)
 
-    def get_match_id(self, email):
-        try:
-            for player in self.players:
-                if player["email"] == email:
-                    return player["match_id"]
-        except Exception as e:
-            print(f"An error occurred in get_match_id: {e}", file=sys.stderr)
+    def control(self, user, message):
+        player = self.players.get(user.id)
+        if player and player.match:
+            player.match.control(user.id, message)
 
-    def get_player_by_name(self, name):
+    async def run(self):
+        updates = asyncio.ensure_future(self._show_bracket())
+        semi_finals = []
         try:
-            for player in self.players:
-                if player["data"]["name"] == name:
-                    return player
-        except Exception as e:
-            print(f"An error occurred in get_player_by_name: {e}", file=sys.stderr)
-
-    def get_players_channel(self, match_id):
-        try:
-            _players = []
-            for player in self.players:
-                if player["match_id"] == match_id:
-                    _players.append(player["channel"])
-            return _players
-        except Exception as e:
-            print(f"An error occurred in get_players_channel: {e}", file=sys.stderr)
-
-    def get_player_by_maych_id(self, match_id):
-        try:
-            _players = []
-            for player in self.players:
-                if player["match_id"] == match_id:
-                    _players.append(player)
-            return _players
-        except Exception as e:
-            print(f"An error occurred in get_player_by_maych_id: {e}", file=sys.stderr)
-
-    def get_room_game(self, room_id):
-        try:
-            for key in self.games:
-                for match in self.games[key]:
-                    if self.games[key][match]["room_id"] == room_id:
-                        return self.games[key][match]["room"]
-        except Exception as e:
-            print(f"An error occurred in get_room_game: {e}", file=sys.stderr)
-
-    def update_rooms_scores(self, room_id, user, score):
-        try:
-            for key in self.games:
-                for match in self.games[key]:
-                    if self.games[key][match]["room_id"] == room_id:
-                        self.data[key][match][user]["score"] = score
-        except Exception as e:
-            print(f"An error occurred in update_rooms_scores: {e}", file=sys.stderr)
-
-    def generate_qf_players(self):
-        try:
-            for i in range(4):
-                match_key = f"match{i+1}"
-                player1 = self.players[2 * i]
-                player2 = self.players[2 * i + 1]
-                self.data["quarter_final"][match_key]["user1"] = player1["data"]
-                self.data["quarter_final"][match_key]["user2"] = player2["data"]
-                game = self.games["quarter_final"][match_key]["room"]
-                game.add_user(player1["channel"], player1["email"], player1["object"])
-                game.add_user(player2["channel"], player2["email"], player2["object"])
-                game_id = self.games["quarter_final"][match_key]["room_id"]
-                self.set_player_match_id(player1["email"], game_id)
-                self.set_player_match_id(player2["email"], game_id)
-        except Exception as e:
-            print(f"An error occurred in generate_qf_players: {e}", file=sys.stderr)
-
-    def promote_qf_winner(self, match, user):
-        try:
-            match_key = f"match{1 if match <= 2 else 2}"
-            match_key_ = f"match{match}"
-            if self.data["semi_final"][match_key]["user1"]["name"] == "":
-                user_key = f"user1"
-            else:
-                user_key = f"user2"
-            user_key_ = f"user{user}"
-            winner = self.data["quarter_final"][match_key_][user_key_]
-            loser = self.data["quarter_final"][match_key_][f"user{1 if user == 2 else 2}"]
-            loser["status"] = False
-            self.data["semi_final"][match_key][user_key]["name"] = winner["name"]
-            self.data["semi_final"][match_key][user_key]["photoUrl"] = winner[
-                "photoUrl"
+            await self._send_bracket()
+            await asyncio.sleep(1)
+            entrants = list(self.players.values())
+            semi_finals = [
+                asyncio.ensure_future(self._play_half(1, entrants[:4])),
+                asyncio.ensure_future(self._play_half(2, entrants[4:])),
             ]
-            self.data["semi_final"][match_key][user_key]["status"] = True
-            self.data["semi_final"][match_key][user_key]["score"] = 0
-            player = self.get_player_by_name(winner["name"])
-            game = self.games["semi_final"][match_key]["room"]
-            game.add_user(player["channel"], player["email"], player["object"])
-            game_id = self.games["semi_final"][match_key]["room_id"]
-            self.set_player_match_id(player["email"], game_id)
-        except Exception as e:
-            print(f"An error occurred in promote_qf_winner: {e}", file=sys.stderr)
+            champion = await self._play("final", 1, await asyncio.gather(*semi_finals))
+            await set_end(self.id)
+            publisher.wake()
+            updates.cancel()
+            await self._send(
+                self._everyone(),
+                {
+                    "action": "winner",
+                    "winner": {
+                        "name": champion.user.display_name,
+                        "imageUrl": champion.user.image_url,
+                    },
+                },
+            )
+        except Abandoned:
+            for match in self.live.values():
+                match.stop()
+            await delete_tournament(self.id)
+            await self._send(self._everyone(), {"action": "remake"})
+        except Exception:
+            logger.exception("Tournament %s stopped", self.id)
+        finally:
+            for task in (updates, *semi_finals):
+                task.cancel()
+            tournaments.pop(self.id, None)
 
-    def get_qf_winner(self, match, user):
-        try:
-            match_key_ = f"match{match}"
-            user_key_ = f"user{user}"
-            winner = self.data["quarter_final"][match_key_][user_key_]
-            name = winner["name"]
-            _channel = self.get_player_by_name(name)["channel"]
-            return _channel
-        except Exception as e:
-            print(f"An error occurred in get_qf_winner: {e}", file=sys.stderr)
+    async def _play_half(self, half, entrants):
+        """Two quarter-finals and their semi-final. Returns the finalist."""
+        first = 2 * half - 1
+        winners = await asyncio.gather(
+            self._play("quarter_final", first, entrants[:2]),
+            self._play("quarter_final", first + 1, entrants[2:]),
+        )
+        return await self._play("semi_final", half, winners)
 
-    def promote_sf_winner(self, match, user):
-        try:
-            match_key = f"match{1}"
-            match_key_ = f"match{match}"
-            if self.data["final"][match_key]["user1"]["name"] == "":
-                user_key = f"user1"
-            else:
-                user_key = f"user2"
-            user_key_ = f"user{user}"
-            winner = self.data["semi_final"][match_key_][user_key_]
-            loser = self.data["semi_final"][match_key_][f"user{1 if user == 2 else 2}"]
-            loser["status"] = False
-            self.data["final"][match_key][user_key]["name"] = winner["name"]
-            self.data["final"][match_key][user_key]["photoUrl"] = winner["photoUrl"]
-            self.data["final"][match_key][user_key]["status"] = True
-            self.data["final"][match_key][user_key]["score"] = 0
-            player = self.get_player_by_name(winner["name"])
-            game = self.games["final"][match_key]["room"]
-            game.add_user(player["channel"], player["email"], player["object"])
-            game_id = self.games["final"][match_key]["room_id"]
-            self.set_player_match_id(player["email"], game_id)
-        except Exception as e:
-            print(f"An error occurred in promote_sf_winner: {e}", file=sys.stderr)
+    async def _play(self, round_name, number, players):
+        """One match. Returns the player who goes on."""
+        places = self.bracket[round_name][f"match{number}"]
+        for place, player in zip(places.values(), players):
+            place.update(name=player.user.display_name, photoUrl=player.user.image_url)
 
-    def get_sf_winner(self, match, user):
-        try:
-            match_key_ = f"match{match}"
-            user_key_ = f"user{user}"
-            winner = self.data["semi_final"][match_key_][user_key_]
-            name = winner["name"]
-            _channel = self.get_player_by_name(name)["channel"]
-            return _channel
-        except Exception as e:
-            print(f"An error occurred in get_sf_winner: {e}", file=sys.stderr)
+        match = registry.add("tournament", BALL_SPEEDS[self.difficulty], style=self.style)
+        match.tournament = {
+            "id": self.id,
+            "round": round_name,
+            "difficulty": self.difficulty,
+        }
+        self.live[(round_name, f"match{number}")] = match
+        for player in players:
+            match.add_user(player.user, player.connection)
+            player.match = match
+        for player in players:
+            await match.welcome(player.user.id)
+            await database_sync_to_async(announce_tournament_match)(player.user, self.id)
+        match.status = "starting"
+        winner = await match.run()
+        # The last point is shown again, then the result and what the match was worth.
+        await asyncio.sleep(9)
+        for player in players:
+            player.match = None
+        if winner is None:
+            raise Abandoned
+        self._update_scores()
+        places[f"user{3 - winner}"]["status"] = False
+        await self._send_bracket()
+        await asyncio.sleep(1)
+        return players[winner - 1]
 
-    def promote_final_winner(self, user):
-        try:
-            match_key = f"match{1}"
-            user_key = f"user{user}"
-            winner = self.data["final"][match_key][user_key]
-            loser = self.data["final"][match_key][f"user{1 if user == 2 else 2}"]
-            loser["status"] = False
-            self.winner = winner["name"]
-        except Exception as e:
-            print(f"An error occurred in promote_final_winner: {e}", file=sys.stderr)
+    def _update_scores(self):
+        for (round_name, key), match in self.live.items():
+            for seat, score in match.game.scores.items():
+                self.bracket[round_name][key][f"user{seat}"]["score"] = score
 
-    def get_final_winner(self):
-        try:
-            for player in self.players:
-                if player["data"]["name"] == self.winner:
-                    return player
-        except Exception as e:
-            print(f"An error occurred in get_final_winner: {e}", file=sys.stderr)
+    def data(self):
+        self._update_scores()
+        return {
+            "tournament_name": self.name,
+            "difficulty": self.difficulty,
+            **copy.deepcopy(self.bracket),
+        }
+
+    def _everyone(self):
+        return [player.connection for player in self.players.values() if player.connection]
+
+    async def _send(self, connections, message):
+        text = encode(message)
+        for connection in list(connections):
+            await deliver(connection, text)
+
+    async def _send_bracket(self):
+        """To the spectators, and to the players who are not in a match now."""
+        waiting = [
+            player.connection
+            for player in self.players.values()
+            if player.connection and not player.match
+        ]
+        message = {"action": "TournamentData", "tournamentdata": self.data()}
+        await self._send([*waiting, *self.spectators], message)
+
+    async def _show_bracket(self):
+        while True:
+            await asyncio.sleep(1)
+            await self._send_bracket()
+
+
+def find(details):
+    if details.tournament_id not in tournaments:
+        tournaments[details.tournament_id] = Tournament(details)
+    return tournaments[details.tournament_id]

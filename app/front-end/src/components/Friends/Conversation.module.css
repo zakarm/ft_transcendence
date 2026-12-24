@@ -1,0 +1,181 @@
+.conversation {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 1px;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 20px;
+  background: var(--surface-2);
+}
+
+.crest {
+  --size: 64px;
+}
+
+.back {
+  display: none;
+}
+
+.who {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.who a {
+  color: var(--text);
+  font-size: 1.35rem;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.who a:hover {
+  color: var(--red-text);
+}
+
+.who span {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.who .online {
+  color: var(--jade-text);
+}
+
+.log {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.log:focus-visible {
+  outline-offset: -3px;
+}
+
+/* Keeps a short conversation next to the field */
+.log > :first-child {
+  margin-top: auto;
+}
+
+.message {
+  align-self: flex-start;
+  max-width: min(75%, 60ch);
+}
+
+.message p {
+  --cut: 14px;
+  padding: 11px 16px;
+  margin: 0;
+  background: var(--surface-2);
+  clip-path: var(--cut-corner);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.message time {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.mine {
+  align-self: flex-end;
+  text-align: end;
+}
+
+.mine p {
+  background: color-mix(in srgb, var(--red) 34%, var(--bg));
+  text-align: start;
+}
+
+.day {
+  align-self: center;
+  margin: 6px 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.match {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-self: center;
+  justify-content: center;
+  gap: 4px 14px;
+  padding: 13px 20px;
+  background: var(--bg);
+  box-shadow: inset 0 2px var(--jade);
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.match:hover {
+  background: var(--surface-2);
+}
+
+.lost {
+  box-shadow: inset 0 2px var(--red);
+}
+
+.match strong {
+  color: var(--text);
+  font-size: 1.35rem;
+  font-weight: 750;
+}
+
+.composer {
+  display: flex;
+  gap: 12px;
+  padding: 14px;
+}
+
+.composer textarea {
+  flex: 1;
+  height: 52px;
+  padding: 13px 14px;
+  resize: none;
+}
+
+.composer button {
+  min-height: 52px;
+  padding: 0 18px;
+  font-size: 1.2rem;
+}
+
+@media (max-width: 767px) {
+  .back {
+    display: inline-grid;
+    margin-inline-start: -10px;
+  }
+
+  [dir='rtl'] .back {
+    transform: scaleX(-1);
+  }
+
+  .head {
+    gap: 8px;
+    padding: 12px 14px;
+  }
+
+  .crest {
+    --size: 44px;
+  }
+
+  .who a {
+    font-size: 1.15rem;
+  }
+
+  .message {
+    max-width: 85%;
+  }
+}

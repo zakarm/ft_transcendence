@@ -1,50 +1,38 @@
-from datetime import datetime
-from game.models import Match
-from django.db.models import Q
 import calendar
+from collections import defaultdict
+
+from django.db.models import Q
+from django.utils import timezone
+
+from game.models import Match
+
+
+def _month_days(year, month):
+    days = calendar.monthrange(year, month)[1]
+    return [(year, month, day) for day in range(1, days + 1)]
+
 
 def get_minutes_per_day(obj, period):
-    current_month = datetime.now().month
-    current_year = datetime.now().year
-    minutes_periods = []
-
+    """Minutes played on each day of the period, as (month, day, minutes)."""
+    now = timezone.localtime()
     if period == "month":
-        days_in_month = calendar.monthrange(current_year, current_month)[1]
-        month_days = [(current_month, day) for day in range(1, days_in_month + 1)]
-        minutes_periods = _get_minutes_per_day_for_month_days(obj, month_days)
-
+        months = [(now.year, now.month)]
     elif period == "3_months":
-        for month_offset in range(3):
-            month = current_month - month_offset
-            year = current_year
-            if month < 1:
-                month += 12
-                year -= 1
-            days_in_month = calendar.monthrange(year, month)[1]
-            month_days = [(month, day) for day in range(1, days_in_month + 1)]
-            minutes_periods.extend(_get_minutes_per_day_for_month_days(obj, month_days))
-
+        index = now.year * 12 + now.month - 1
+        months = [(i // 12, i % 12 + 1) for i in range(index, index - 3, -1)]
     elif period == "year":
-        for month in range(1, 13):
-            days_in_month = calendar.monthrange(current_year, month)[1]
-            month_days = [(month, day) for day in range(1, days_in_month + 1)]
-            minutes_periods.extend(_get_minutes_per_day_for_month_days(obj, month_days))
-    return minutes_periods
+        months = [(now.year, month) for month in range(1, 13)]
+    else:
+        return []
 
-def _get_minutes_per_day_for_month_days(obj, month_days):
-    minutes_per_day = []
-    for month, day in month_days:
-        matches = Match.objects.filter(
-            Q(user_one=obj) &
-            Q(match_start__month=month) &
-            Q(match_start__year=datetime.now().year) &
-            Q(match_start__day=day)
-        )
-        match_durations = []
-        for match in matches:
-            match_duration = match.match_end - match.match_start
-            match_durations.append(match_duration.total_seconds() / 60)
-        total_minutes = sum(match_durations)
-        minutes_per_day.append((month, day, total_minutes))
+    minutes = defaultdict(float)
+    for match in Match.objects.filter(Q(user_one=obj) | Q(user_two=obj)):
+        start = timezone.localtime(match.match_start)
+        duration = (match.match_end - match.match_start).total_seconds() / 60
+        minutes[(start.year, start.month, start.day)] += duration
 
-    return minutes_per_day
+    return [
+        (month, day, minutes[(year, month, day)])
+        for year_, month_ in months
+        for year, month, day in _month_days(year_, month_)
+    ]

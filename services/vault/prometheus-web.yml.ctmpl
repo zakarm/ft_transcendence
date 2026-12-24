@@ -1,0 +1,6 @@
+tls_server_config:
+  cert_file: /etc/prometheus/certs/server.crt
+  key_file: /etc/prometheus/certs/server.key
+
+basic_auth_users:
+  prometheus: '{{ with secret "secret/data/ft_transcendence/PROMETHEUS_PASSWORD" }}{{ sprig_bcrypt .Data.data.value }}{{ end }}'

@@ -1,0 +1,58 @@
+/* "2nd place" is longer than "Defeat" */
+.placed.placed {
+  font-size: min(17vw, 44vh);
+}
+
+.word.word {
+  font-size: clamp(3.4rem, 8vw, 8rem);
+}
+
+.places {
+  width: 100%;
+  max-width: 620px;
+}
+
+.places th {
+  padding-block: 6px;
+  padding-inline: 0 14px;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+.places td {
+  padding-block: 7px;
+  padding-inline: 0 14px;
+  border-top: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+
+.places th:first-child,
+.places td:first-child {
+  padding-inline-start: 12px;
+}
+
+.places td:first-child {
+  width: 76px;
+  font-size: 1.6rem;
+  font-stretch: 75%;
+  font-weight: 850;
+  line-height: calc(1 * var(--tall));
+}
+
+.me {
+  background: linear-gradient(var(--to-end), var(--surface-2), transparent);
+}
+
+.name {
+  display: grid;
+  max-width: 260px;
+  padding-inline-start: 12px;
+  border-inline-start: 4px solid var(--seat);
+  font-weight: 700;
+}
+
+.name small {
+  color: var(--muted);
+  font-weight: 400;
+}

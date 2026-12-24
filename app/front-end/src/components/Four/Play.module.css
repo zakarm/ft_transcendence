@@ -1,0 +1,75 @@
+.match {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.queue {
+  gap: 22px;
+}
+
+/* On the right in every language, because the table keeps its sides */
+.leave {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* The match goes on behind it */
+.out {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  z-index: 3;
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  padding: 22px 32px 26px;
+  border-top: 3px solid var(--red);
+  background: rgb(22 22 37 / 0.94);
+  text-align: center;
+  translate: -50% 0;
+}
+
+.outTitle {
+  margin: 0;
+  color: var(--red);
+  font-size: 3rem;
+  font-stretch: 75%;
+  font-weight: 900;
+  line-height: calc(0.9 * var(--tall));
+  text-transform: uppercase;
+}
+
+/* Above the buttons that move the paddle */
+@media (pointer: coarse) {
+  .leave {
+    right: 12px;
+    bottom: calc(112px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (pointer: coarse) and (max-height: 480px) and (min-aspect-ratio: 1/1) {
+  .leave {
+    top: 108px;
+    bottom: auto;
+    right: 8px;
+  }
+
+  .out {
+    bottom: 12px;
+    gap: 8px;
+    padding: 12px 20px 14px;
+  }
+
+  .outTitle {
+    font-size: 2rem;
+  }
+}

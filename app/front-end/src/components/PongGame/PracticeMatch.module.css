@@ -1,0 +1,5 @@
+/* Under the touch buttons, so that the pause button can be pressed again */
+.paused.paused {
+  z-index: 1;
+  pointer-events: none;
+}

@@ -1,0 +1,59 @@
+.rule {
+  position: absolute;
+  bottom: 72px;
+  left: 16px;
+  z-index: 1;
+  width: max-content;
+  max-width: min(300px, calc(100% - 32px));
+  margin: 0;
+  padding: 12px 20px;
+  border-left: 4px solid var(--glow);
+  background: rgb(13 13 23 / 0.88);
+  color: var(--soft);
+  pointer-events: none;
+}
+
+.rule strong {
+  display: block;
+  color: var(--glow);
+  font-size: 1.6rem;
+  font-stretch: 75%;
+  font-weight: 850;
+  line-height: calc(1.1 * var(--tall));
+  text-transform: uppercase;
+}
+
+@media (pointer: coarse) {
+  .rule {
+    /* Over the buttons, unless the game has room elsewhere */
+    top: var(--rule-top, auto);
+    bottom: var(--rule-bottom, 206px);
+    padding: 8px 14px;
+    font-size: 0.9rem;
+  }
+
+  .rule strong {
+    font-size: 1.2rem;
+  }
+}
+
+/* One strip along the bottom of the table, clear of the paddles at its ends */
+@media (pointer: coarse) and (max-height: 480px) and (min-aspect-ratio: 1/1) {
+  .rule {
+    top: auto;
+    right: 0;
+    bottom: 8px;
+    left: 0;
+    max-width: calc(100% - 240px);
+    margin: 0 auto;
+    padding: 5px 10px;
+    font-size: 0.75rem;
+    line-height: 1.3;
+  }
+
+  .rule strong {
+    display: inline;
+    margin-right: 8px;
+    font-size: 0.95rem;
+  }
+}

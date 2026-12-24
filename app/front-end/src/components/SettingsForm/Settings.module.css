@@ -1,0 +1,287 @@
+.layout {
+  margin-top: 24px;
+  display: grid;
+  grid-template-columns: 270px minmax(0, 1fr);
+  align-items: start;
+  gap: 18px;
+}
+
+/* The parts of the settings: a list beside them, two rows above them on a tablet, one row that scrolls on a phone */
+.menu {
+  display: grid;
+  gap: 4px;
+}
+
+.menu button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 54px;
+  padding: 8px 16px;
+  border: 0;
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+  color: var(--muted);
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: calc(1.1 * var(--tall));
+  text-align: start;
+  text-transform: uppercase;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.menu button:hover {
+  background-color: var(--surface-2);
+  color: var(--text);
+}
+
+.menu button[aria-pressed='true'] {
+  background: linear-gradient(calc(90deg * var(--flip)), rgb(255 71 85 / 0.4), rgb(255 71 85 / 0.08));
+  box-shadow: inset calc(3px * var(--flip)) 0 var(--red);
+  color: var(--text);
+}
+
+.menu button:focus-visible {
+  outline-offset: -3px;
+}
+
+.menu svg {
+  flex: none;
+}
+
+.form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  padding: 24px 20px 20px;
+}
+
+.picture {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.crest {
+  --size: 132px;
+}
+
+.picture p {
+  margin: 0 0 10px;
+}
+
+.picture label {
+  cursor: pointer;
+}
+
+.picture input:focus-visible ~ label {
+  outline: 2px solid var(--text);
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: 16px;
+}
+
+.row {
+  grid-column: 1 / -1;
+}
+
+.inputWrap {
+  position: relative;
+}
+
+.reveal {
+  position: absolute;
+  top: 1px;
+  inset-inline-end: 1px;
+}
+
+.toggleRow {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.toggleRow label {
+  font-weight: 650;
+}
+
+.toggleRow p {
+  margin: 4px 0 0;
+  color: var(--muted);
+}
+
+.toggle {
+  position: relative;
+  flex: none;
+  width: 52px;
+  height: 28px;
+  border: 1px solid var(--muted);
+  background: var(--surface-2);
+  appearance: none;
+  cursor: pointer;
+}
+
+.toggle::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  inset-inline-start: 4px;
+  width: 18px;
+  height: 18px;
+  background: var(--muted);
+  transition: transform 0.15s ease;
+}
+
+.toggle:checked {
+  border-color: var(--jade);
+  background: var(--jade);
+}
+
+.toggle:checked::before {
+  transform: translateX(calc(24px * var(--flip)));
+  background: var(--bg);
+}
+
+.rowTitle {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+.rowButton {
+  flex: none;
+}
+
+.device {
+  gap: 20px;
+}
+
+.note {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--muted);
+}
+
+.control {
+  flex: none;
+  width: min(15rem, 45%);
+}
+
+.preview {
+  min-width: 0;
+  height: 420px;
+  background: var(--bg);
+}
+
+.colorRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.color {
+  flex: 1;
+  min-width: 56px;
+  height: 46px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  cursor: pointer;
+}
+
+.colorRow :global(.button),
+.presets :global(.button) {
+  padding: 0 14px;
+  font-size: 1rem;
+}
+
+.presets {
+  align-self: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+@media (max-width: 1279px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .menu {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .layout {
+    margin-top: 0;
+  }
+
+  .menu {
+    display: flex;
+    gap: 6px;
+    margin-inline: -14px;
+    padding-inline: 14px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .menu button {
+    flex: none;
+    gap: 10px;
+    min-height: 46px;
+    font-size: 0.85rem;
+    white-space: nowrap;
+  }
+
+  .menu button[aria-pressed='true'] {
+    background: var(--surface-3);
+    box-shadow: inset 0 -3px var(--red);
+  }
+
+  .form {
+    padding: 22px 15px 15px;
+  }
+
+  .crest {
+    --size: 104px;
+  }
+
+  .fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .preview {
+    height: 260px;
+  }
+
+  .footer > * {
+    flex: 1;
+  }
+
+  .toggleRow:has(.rowButton, select) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .toggleRow:has(select) .control {
+    width: min(15rem, 100%);
+  }
+}

@@ -1,0 +1,52 @@
+.rules {
+  padding: 24px;
+  line-height: 1.6;
+}
+
+.rules section + section {
+  margin-top: 24px;
+}
+
+.rules h3 {
+  margin: 0 0 6px;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.rules p {
+  max-width: 68ch;
+  margin: 0;
+  color: var(--muted);
+}
+
+.keys {
+  margin: 0;
+}
+
+.keys div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.keys dt {
+  font-weight: 500;
+}
+
+.keys dd {
+  margin: 0;
+}
+
+.keys kbd {
+  display: inline-block;
+  min-width: 34px;
+  padding: 4px 10px;
+  border: 1px solid var(--muted);
+  border-radius: 2px;
+  background: var(--surface-2);
+  font-family: var(--font);
+  font-size: 0.95rem;
+  text-align: center;
+}

@@ -1,0 +1,128 @@
+.setup {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 14px;
+  min-width: 0;
+  padding: 24px 0 26px;
+}
+
+.name {
+  margin: 0;
+  font-size: clamp(2.6rem, 4.6vw, 4.5rem);
+  font-stretch: 75%;
+  font-weight: 850;
+  line-height: calc(0.88 * var(--tall));
+  text-transform: uppercase;
+}
+
+.text {
+  margin: -4px 0 0;
+  color: var(--soft);
+}
+
+.arenas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.arena {
+  --cut: 9px;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  min-height: 40px;
+  padding: 4px 10px;
+  background: var(--line);
+  clip-path: var(--cut-corner);
+  font-size: 0.95rem;
+  font-stretch: 76%;
+  font-weight: 600;
+  line-height: calc(1.05 * var(--tall));
+  cursor: pointer;
+}
+
+.arena::before {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  background: var(--surface);
+  clip-path: var(--cut-corner);
+}
+
+.arena:hover::before {
+  background: var(--surface-2);
+}
+
+.arena::after {
+  content: '';
+  flex: none;
+  order: -1;
+  width: 11px;
+  height: 11px;
+  background: var(--glow);
+  transform: rotate(45deg);
+}
+
+.arena span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.arena input {
+  position: absolute;
+  opacity: 0;
+}
+
+.arena:has(:checked) {
+  background: var(--text);
+}
+
+.arena:has(:checked)::before {
+  background: var(--surface-3);
+}
+
+.arena:has(:focus-visible)::before {
+  box-shadow: inset 0 0 0 2px var(--text);
+}
+
+.arenas:disabled .arena {
+  cursor: default;
+}
+
+.arenas:disabled .arena:not(:has(:checked)) {
+  opacity: 0.45;
+}
+
+.rule {
+  min-height: 1.5em;
+  margin: -4px 0 0;
+  color: var(--soft);
+  font-size: 0.9rem;
+}
+
+@media (max-width: 1439px) {
+  .arenas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .setup {
+    flex: auto;
+    width: 100%;
+    padding: 18px 0 0;
+  }
+}

@@ -1,0 +1,19 @@
+.arrow {
+  width: 14px;
+  height: 14px;
+}
+
+.item[aria-current] {
+  box-shadow: inset calc(3px * var(--flip)) 0 0 var(--red);
+}
+
+.row {
+  flex-wrap: nowrap;
+  padding: 8px 12px;
+}
+
+.row > button {
+  flex: 1 0 auto;
+  justify-content: center;
+  padding-inline: 11px;
+}

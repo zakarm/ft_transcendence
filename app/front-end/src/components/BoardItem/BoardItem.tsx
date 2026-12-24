@@ -1,25 +1,21 @@
 import React from 'react';
-import './BoardItem.css';
+import styles from './BoardItem.module.css';
+import Avatar from '@/components/Avatar/Avatar';
 
 interface boardItemProps {
   championName: string;
-  hashtag: string;
   score: number;
   imageSrc: string;
 }
 
-const BoardItem: React.FC<boardItemProps> = ({ championName, hashtag, score, imageSrc }) => {
-  const isNameTooLong = championName.length > 10;
-  return (
-    <div className="board-item">
-      <img src={imageSrc} alt={championName} className="board-image" />
-      <div className="board-name">
-        <div className="board-text">{isNameTooLong ? <marquee>{championName}</marquee> : <p>{championName}</p>}</div>
-        <div className="board-hashtag">{hashtag}</div>
-      </div>
-      <div className="score">{score}</div>
-    </div>
-  );
-};
+const BoardItem: React.FC<boardItemProps> = ({ championName, score, imageSrc }) => (
+  <div className={styles.side}>
+    <Avatar className="" src={imageSrc} alt="" />
+    <p className={`truncate ${styles.name}`} title={championName}>
+      {championName}
+    </p>
+    <p className={styles.score}>{score}</p>
+  </div>
+);
 
 export default BoardItem;

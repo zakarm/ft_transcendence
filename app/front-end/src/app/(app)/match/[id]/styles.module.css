@@ -1,0 +1,186 @@
+.header {
+  --panel-fill: linear-gradient(var(--to-end), var(--surface) 30%, rgb(22 22 37 / 0.8)),
+    url('/assets/images/art/arena.jpg') center / cover;
+  padding: 30px;
+}
+
+.board {
+  /* From the winner to the first who was out */
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.player {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-width: 0;
+}
+
+.crest {
+  --size: 84px;
+  flex: none;
+}
+
+.who {
+  flex: 1;
+  min-width: 0;
+}
+
+.who strong {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+.who a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.who a:hover {
+  color: var(--red-text);
+}
+
+.kind {
+  margin: 24px 0 0;
+  color: var(--soft);
+  text-align: center;
+}
+
+.kind > span {
+  display: block;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap);
+  margin-top: var(--gap);
+}
+
+.full {
+  grid-column: 1 / -1;
+}
+
+/* What happened, beside the points to remember */
+.story {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: var(--gap);
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+
+.zones,
+.zones > div {
+  display: grid;
+  gap: 24px;
+}
+
+.zones {
+  flex: 1;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+}
+
+.chart {
+  position: relative;
+  flex: 1;
+  min-height: 320px;
+}
+
+.timeline {
+  display: flex;
+  flex-direction: column;
+}
+
+.compare td,
+.compare thead th {
+  text-align: end;
+}
+
+.compare tbody th {
+  color: var(--soft);
+  font-size: 0.95rem;
+  font-weight: 400;
+}
+
+.compare tbody td {
+  font-weight: 700;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: var(--gap);
+}
+
+@media (max-width: 1279px) {
+  .board {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .player {
+    flex-direction: column;
+    gap: 12px;
+    text-align: center;
+  }
+
+  .who {
+    flex: none;
+    width: 100%;
+  }
+
+  .crest {
+    --size: 64px;
+  }
+}
+
+@media (max-width: 1023px) {
+  .grid,
+  .story {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  .header {
+    padding: 24px 18px;
+  }
+
+  .board {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* The words over the numbers, so that four players fit next to each other */
+  .compare tr {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .compare thead td {
+    display: none;
+  }
+
+  .compare tbody th {
+    grid-column: 1 / -1;
+    padding-bottom: 0;
+  }
+
+  .compare tbody td {
+    border: 0;
+  }
+
+  .compare td,
+  .compare thead th {
+    text-align: start;
+  }
+}

@@ -1,0 +1,26 @@
+.page {
+  width: 100%;
+  min-height: 100%;
+}
+
+/* The lines between the rounds are drawn for a bracket about as tall as the screen */
+.bracket {
+  display: flex;
+  min-height: 88vh;
+}
+
+.below {
+  display: grid;
+  gap: var(--gap);
+  padding: 0 clamp(16px, 2vw, 32px) 32px;
+}
+
+.back {
+  justify-self: center;
+}
+
+@media (max-width: 1099px) {
+  .bracket {
+    min-height: 0;
+  }
+}

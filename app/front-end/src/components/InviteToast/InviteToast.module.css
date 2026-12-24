@@ -1,0 +1,26 @@
+.invitation {
+  display: flex;
+  gap: 14px;
+}
+
+.invitation strong {
+  font-weight: 750;
+  text-transform: uppercase;
+}
+
+.invitation p {
+  margin: 2px 0 12px;
+  color: var(--soft);
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* The toast is as light as a quiet button */
+.actions :global(.quiet) {
+  --fill: var(--surface-3);
+  --fill-hover: var(--line);
+}

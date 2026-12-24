@@ -1,12 +1,15 @@
 'use client';
 
-import styles from './remoteForm.module.css';
+import styles from './form.module.css';
 import React, { ChangeEvent } from 'react';
 import { useState } from 'react';
 import { toast } from 'react-toastify';
-import { notificationStyle } from '../ToastProvider';
+import showErrors from '@/utils/showErrors';
 import handleImageUpload from '../UploadImageBase64ToCloudinary/uploadToCloudinary';
 import Cookies from 'js-cookie';
+import StyleField from './StyleField';
+import { IoImageOutline } from 'react-icons/io5';
+import { t } from '@/lib/text';
 
 interface InputEventProps {
   e: ChangeEvent<HTMLInputElement>;
@@ -15,8 +18,6 @@ interface InputEventProps {
 interface Props {
   inputType?: string;
   placeholder?: string;
-  className?: string;
-  inputClassName?: string;
   inputId?: string;
   labelText?: string;
   inputLength?: number;
@@ -29,8 +30,6 @@ interface InputValuesProps {
 }
 
 function GetInput({
-  className = 'col',
-  inputClassName = '',
   inputType = 'text',
   placeholder = '',
   inputId = '',
@@ -46,28 +45,19 @@ function GetInput({
   };
 
   return (
-    <>
-      <div className={`${className}`}>
-        <label
-          htmlFor={inputId}
-          className={`col-9 itim-font text-left p-0 m-0 ${styles.inputTitle} ${styles.labelClass}`}
-        >
-          {labelText}
-        </label>
-        <div className={`col-9 ${styles.inputHolder} row justify-content-center p-0 m-2`}>
-          <input
-            type={inputType}
-            placeholder={placeholder}
-            className={`${styles.input} ${inputClassName} ps-4`}
-            id={inputId}
-            maxLength={inputLength}
-            onChange={handleInputChange}
-            autoComplete="off"
-            required
-          />
-        </div>
-      </div>
-    </>
+    <div className="field">
+      <label htmlFor={inputId}>{labelText}</label>
+      <input
+        type={inputType}
+        placeholder={placeholder}
+        className="text-input"
+        id={inputId}
+        maxLength={inputLength}
+        onChange={handleInputChange}
+        autoComplete="off"
+        required
+      />
+    </div>
   );
 }
 
@@ -99,38 +89,28 @@ function GetImageInput({ handleChange = () => {}, index = 0 }: Props) {
           }
         };
       } else {
-        toast.warn('the file is not an image');
+        toast.warn(t('field.image'));
       }
     }
   };
 
+  const fileName = imageName.split('\\').pop();
+
   return (
-    <>
-      <div className={`p-2 mt-2 row justify-content-center`}>
-        <label className={`col-9 ${styles.inputTitle} itim-font mb-2 p-0`} htmlFor="imageInput">
-          Tournament Image
-        </label>
-        <div className={`${styles.inputHolder} row justify-content-center p-0 m-2`}>
-          <label
-            className={`col-9 itim-font text-end d-flex justify-content-between ${styles.input} ${styles.imageFile}`}
-            htmlFor="imageInput"
-          >
-            <marquee className={`text-nowrap ms-2`}>{imageName.split('\\').pop()}</marquee>
-            <div className="ps-2">
-              <img src="/assets/images/icons/imageUpload.png" height="15px" />
-            </div>
-          </label>
-          <input
-            type="file"
-            accept="image/*"
-            placeholder="upload an image"
-            className={`imageInput`}
-            id="imageInput"
-            onChange={(e: ChangeEvent<HTMLInputElement>) => handleInputChange(e)}
-          />
-        </div>
-      </div>
-    </>
+    <div className="field">
+      <span>{t('tournaments.cover')}</span>
+      <label className={`text-input ${styles.file}`} htmlFor="imageInput">
+        <span className="truncate">{fileName || t('tournaments.chooseCover')}</span>
+        <IoImageOutline aria-hidden />
+      </label>
+      <input
+        type="file"
+        accept="image/*"
+        className="visually-hidden"
+        id="imageInput"
+        onChange={(e: ChangeEvent<HTMLInputElement>) => handleInputChange(e)}
+      />
+    </div>
   );
 }
 
@@ -140,35 +120,15 @@ function InputRange({ handleChange = () => {}, index = 0 }: Props) {
   };
 
   return (
-    <>
-      <div className={`row justify-content-center ${styles.slidecontainer} p-0 mt-2`}>
-        <label className={`col-9 itim-font text-left p-1 ${styles.inputTitle}`} htmlFor="myRange">
-          Ball Speed
-        </label>
-        <div className={`col-9 d-flex justify-content-center p-0 my-3 ${styles.inputTitle}`}>
-          <input
-            type="range"
-            min="0"
-            max="2"
-            step="1"
-            className={`${styles.slider}`}
-            onChange={handleRangeChange}
-            id="myRange"
-          />
-        </div>
-        <div className={`row justify-content-between p-0 mb-2 ${styles.inputTitle}`}>
-          <div className="col">
-            <p className={`itim-font`}>Slow</p>
-          </div>
-          <div className="col d-flex justify-content-center">
-            <p className={`itim-font`}>Medium</p>
-          </div>
-          <div className="col d-flex justify-content-end">
-            <p className={`itim-font`}>Fast</p>
-          </div>
-        </div>
+    <div className="field">
+      <label htmlFor="myRange">{t('ballSpeed.label')}</label>
+      <input type="range" min="0" max="2" step="1" className="range" onChange={handleRangeChange} id="myRange" />
+      <div className="range-labels">
+        <span>{t('ballSpeed.slow')}</span>
+        <span>{t('ballSpeed.medium')}</span>
+        <span>{t('ballSpeed.fast')}</span>
       </div>
-    </>
+    </div>
   );
 }
 
@@ -176,27 +136,29 @@ function RenderInputFields({ handleChange = () => {} }: Props) {
   return (
     <>
       <GetInput
-        className="p-2 mt-2 row justify-content-center"
         inputType="text"
         inputId="Tournament_name"
-        labelText="Tournament name"
+        labelText={t('field.tournament_name')}
         inputLength={30}
         index={1}
         handleChange={(e: InputEventProps | string) => handleChange(e, 0)}
       ></GetInput>
       <GetImageInput handleChange={(e: InputEventProps | string) => handleChange(e, 1)} index={1}></GetImageInput>
       <InputRange handleChange={(e: InputEventProps | string) => handleChange(e, 2)} index={2}></InputRange>
+      <StyleField onChange={(style) => handleChange(style, 3)} />
     </>
   );
 }
 
-function RemoteTournamentForm() {
-  const [currentValues, setCurrentValues] = useState<string[]>(['', '', '']);
+function RemoteTournamentForm({ onCreated }: { onCreated: () => void }) {
+  const [isBusy, setIsBusy] = useState(false);
+  const [currentValues, setCurrentValues] = useState<string[]>(['', '', '', '']);
 
   const ValuesToPost: InputValuesProps = {
     tournament_name: '',
     tournament_image: '',
     game_difficulty: '1',
+    style: 'arcade',
   };
 
   const handleChange = (e: InputEventProps | string, i: number) => {
@@ -213,9 +175,9 @@ function RemoteTournamentForm() {
       if (currentValues[i] && currentValues[i] !== '' && currentValues[i] !== value) {
         if (key === 'tournament_image') {
           const imageURL: string | null = await handleImageUpload(currentValues[i]);
-          imageURL !== null ? (currentValues[i] = imageURL) : toast.error('Error : cannot upload image');
-        }
-        ValuesToPost[key] = currentValues[i];
+          // Without an upload the tournament gets the default image
+          imageURL !== null ? (ValuesToPost[key] = imageURL) : toast.error(t('tournaments.coverFailed'));
+        } else ValuesToPost[key] = currentValues[i];
         isChanged = true;
       }
       i++;
@@ -225,8 +187,9 @@ function RemoteTournamentForm() {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setIsBusy(true);
     const isValid: boolean = await formValidation();
-    if (!isValid) return;
+    if (!isValid) return setIsBusy(false);
 
     const access = Cookies.get('access');
     try {
@@ -242,39 +205,23 @@ function RemoteTournamentForm() {
       });
       const data: Record<string, string> = await response.json();
       if (response.ok) {
-        toast.success(data.success, notificationStyle);
+        toast.success(t('tournaments.created'));
+        onCreated();
       } else {
-        Object.values(data).map((v) => {
-          if (v[0] && typeof v[0] === 'string') {
-            toast.error(v[0], notificationStyle);
-          }
-        });
+        showErrors(data);
       }
     } catch (error) {
-      toast.error('Error : cannot create the tournament');
+      toast.error(t('tournaments.createFailed'));
     }
+    setIsBusy(false);
   };
 
   return (
-    <form
-      className={`${styles.formWrapper} row justify-content-center p-0 m-0`}
-      onSubmit={(e: React.FormEvent<HTMLFormElement>) => handleSubmit(e)}
-    >
-      <fieldset className={`row justify-content-center p-0 m-0`}>
-        <div className="row">
-          <div className="col text-center p-4 mt-2">
-            <legend className={`valo-font text ${styles.formTitle}`}>CREATE TOURNAMENT</legend>
-          </div>
-        </div>
-        <div className="row justify-content-center">
-          <RenderInputFields handleChange={handleChange}></RenderInputFields>
-        </div>
-      </fieldset>
-      <div className="row p-0 my-2">
-        <div className="col d-flex justify-content-center">
-          <button className={`valo-font mb-3 ${styles.create_button}`}>CREATE</button>
-        </div>
-      </div>
+    <form className={styles.form} onSubmit={(e: React.FormEvent<HTMLFormElement>) => handleSubmit(e)}>
+      <RenderInputFields handleChange={handleChange} />
+      <button type="submit" className="button" disabled={isBusy}>
+        {isBusy ? t('tournaments.creating') : t('tournaments.create')}
+      </button>
     </form>
   );
 }

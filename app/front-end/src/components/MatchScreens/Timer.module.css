@@ -1,0 +1,43 @@
+/* Runs out around the number, like the ring of a match that was found */
+.timer {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 68px;
+  height: 76px;
+  font-size: 2.1rem;
+  font-stretch: 75%;
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.timer::before,
+.timer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: conic-gradient(var(--ring, var(--gold)) var(--left), var(--surface-3) 0);
+  clip-path: var(--hexagon);
+}
+
+.timer::after {
+  inset: 4px;
+  background: var(--bg);
+}
+
+.hurry {
+  --ring: var(--red);
+  color: var(--red-text);
+}
+
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) {
+  .timer {
+    width: 44px;
+    height: 49px;
+    font-size: 1.4rem;
+  }
+}

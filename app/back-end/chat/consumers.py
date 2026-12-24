@@ -2,93 +2,96 @@ import json
 from asgiref.sync import async_to_sync
 from channels.generic.websocket import WebsocketConsumer
 from authentication.models import User
-from dashboards.models import Friendship, Notification
-from channels.layers import get_channel_layer
+from dashboards.models import Friendship
+from dashboards.notify import notify
 from django.db.models import Q
 from .models import Messages
 from django.conf import settings
-import sys
+from django.utils import timezone
 
 class ChatConsumer(WebsocketConsumer):
+    """Delivers private messages. Each user only ever joins their own group."""
+
     def connect(self):
-        if self.scope["user"].is_authenticated:
-            self.room_name = self.scope["url_route"]["kwargs"]["room_name"]
-            self.room_group_name = f"chat_{self.room_name}"
-            async_to_sync(self.channel_layer.group_add)(
-                self.room_group_name, self.channel_name
-            )
-            self.accept()
-        else:
+        self.user = self.scope["user"]
+        self.group_name = None
+        if not self.user.is_authenticated:
             self.close()
+            return
+        self.group_name = f"chat_user_{self.user.id}"
+        async_to_sync(self.channel_layer.group_add)(self.group_name, self.channel_name)
+        self.accept()
 
     def disconnect(self, close_code):
-        async_to_sync(self.channel_layer.group_discard)(
-            self.room_group_name, self.channel_name
-        )
+        if self.group_name:
+            async_to_sync(self.channel_layer.group_discard)(
+                self.group_name, self.channel_name
+            )
+
+    def send_error(self, error):
+        self.send(text_data=json.dumps({"error": error}))
 
     def receive(self, text_data):
-        text_data_json = json.loads(text_data)
-        chat_id = text_data_json["chat_id"]
-        message = text_data_json["message"]
-        sender = text_data_json["sender"]
-        receiver = text_data_json["receiver"]
-        timestamp = text_data_json["timestamp"]
+        try:
+            data = json.loads(text_data)
+            message = data["message"].strip()
+            receiver_name = data["receiver"]
+        except (ValueError, KeyError, TypeError, AttributeError):
+            self.send_error("Invalid message.")
+            return
 
-        receiver_obj = User.objects.get(username = receiver)
-        sender_obj = User.objects.get(username = sender)
-
+        if not message:
+            return
         if len(message) > 512:
-            self.send(text_data=json.dumps({"error": "Message is too long."}))
+            self.send_error("Message is too long.")
             return
 
-        FriendshipObj = Friendship.objects.filter(Q(user_from = sender_obj, user_to = receiver_obj) | Q(user_from = receiver_obj, user_to = sender_obj)).first()
-        
-        if not FriendshipObj:
-            self.send(text_data=json.dumps({"error": "You are not friends with this user."}))
+        # The sender is always the signed-in user, never what the client claims.
+        sender = User.objects.get(id=self.user.id)
+        receiver = User.objects.filter(username=receiver_name).first()
+        friendship = Friendship.objects.filter(
+            Q(user_from=sender, user_to=receiver)
+            | Q(user_from=receiver, user_to=sender),
+            is_accepted=True,
+        ).first() if receiver else None
+        if not friendship:
+            self.send_error("You are not friends with this user.")
             return
-        
-        if FriendshipObj.u_one_is_blocked_u_two == True or FriendshipObj.u_two_is_blocked_u_one == True:
-            self.send(text_data=json.dumps({"error": "You are blocked by this user."}))
+        if friendship.u_one_is_blocked_u_two or friendship.u_two_is_blocked_u_one:
+            self.send_error("This conversation is blocked.")
             return
 
-        Messages.objects.create(
-            user_one=sender_obj,
-            user_two=receiver_obj,
+        saved = Messages.objects.create(
+            user_one=sender,
+            user_two=receiver,
             message_content=message,
-            message_date=timestamp
+            message_date=timezone.now(),
         )
-
-        notification = Notification.objects.create(
-            user=receiver_obj,
-            title = "New message !",
-            message = f"A new message from {sender_obj.username}: { message[:20] + "..." if len(message) > 20 else message}",
-            image_url=sender_obj.image_url,
-             link=f"{settings.FRONTEND_HOST}/chat?username={sender_obj.username}",
+        preview = message[:20] + "..." if len(message) > 20 else message
+        notify(
+            receiver,
+            title="New message",
+            message=f"A new message from {sender.username}: {preview}",
+            image_url=sender.image_url or User.dft_img,
+            link=f"{settings.FRONTEND_HOST}/friends?username={sender.username}",
             is_chat_notif=True,
-            action_by = sender_obj.username,
+            action_by=sender.username,
+            # The message itself shows up on the chat page.
+            shown={},
         )
 
-        async_to_sync(self.channel_layer.group_send)(
-            f"user_{receiver_obj.id}",
-            {
-                "type": "send_notification",
-                    "notification_id": notification.notification_id,
-                    "count": Notification.objects.filter(user = receiver_obj).count(),
-                    "is_chat_notif": notification.is_chat_notif,
-                    "is_friend_notif": notification.is_friend_notif,
-                    "is_tourn_notif": notification.is_tourn_notif,
-                    "is_match_notif": notification.is_match_notif,
-            },
-        )
-
-        async_to_sync(self.channel_layer.group_send)(
-            self.room_group_name, {"type": "chat.message", "message": message, "sender": sender, "receiver": receiver, "timestamp": timestamp, "chat_id": chat_id}
-        )
+        event = {
+            "type": "chat.message",
+            "message_id": saved.messages_id,
+            "chat_id": friendship.freindship_id,
+            "message": message,
+            "sender": sender.username,
+            "receiver": receiver.username,
+            "timestamp": saved.message_date.isoformat(),
+        }
+        for user in (sender, receiver):
+            async_to_sync(self.channel_layer.group_send)(f"chat_user_{user.id}", event)
 
     def chat_message(self, event):
-        chat_id = event["chat_id"]
-        message = event["message"]
-        sender = event["sender"]
-        receiver = event["receiver"]
-        timestamp = event["timestamp"]
-        self.send(text_data=json.dumps({"message": message, "sender": sender, "receiver": receiver, "timestamp": timestamp, "chat_id": chat_id}))
+        payload = {key: value for key, value in event.items() if key != "type"}
+        self.send(text_data=json.dumps(payload))

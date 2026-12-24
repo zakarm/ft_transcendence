@@ -1,0 +1,162 @@
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.table th {
+  padding: 0 10px 10px;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.table td {
+  padding: 8px 10px;
+  border-top: 1px solid var(--line);
+}
+
+/* The whole row opens the match */
+.table tbody tr {
+  position: relative;
+  transform: translate(0);
+}
+
+.table tbody tr:hover {
+  background: var(--surface-2);
+}
+
+.table .open {
+  color: var(--jade-text);
+  text-decoration: none;
+}
+
+.table .open:global(.loss) {
+  color: var(--red-text);
+}
+
+.open::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.open:focus-visible {
+  outline: none;
+}
+
+.open:focus-visible::after {
+  outline: 2px solid var(--text);
+  outline-offset: -2px;
+}
+
+.opponents {
+  max-width: 190px;
+}
+
+.player {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  color: var(--text);
+  font-weight: 700;
+  text-decoration: none;
+  vertical-align: middle;
+}
+
+a.player {
+  position: relative;
+  z-index: 1;
+}
+
+a.player:hover {
+  color: var(--red-text);
+}
+
+.opponents img {
+  width: 34px;
+  height: 34px;
+}
+
+.group {
+  display: flex;
+}
+
+.group img + img {
+  margin-inline-start: -10px;
+  box-shadow: 0 0 0 2px var(--surface);
+}
+
+.score {
+  font-size: 1.1rem;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.character {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.character img {
+  clip-path: var(--hexagon);
+  object-fit: cover;
+}
+
+.kind {
+  max-width: 170px;
+  overflow-wrap: anywhere;
+}
+
+.kind small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.quiet {
+  color: var(--muted);
+}
+
+.gain {
+  color: var(--jade-text);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.table .date {
+  text-align: end;
+  white-space: nowrap;
+}
+
+@media (max-width: 1279px) {
+  .widest {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .wide {
+    display: none;
+  }
+
+  .table :is(th, td) {
+    padding-inline: 6px;
+  }
+
+  .opponents {
+    max-width: 120px;
+  }
+
+  /* The name matters more than the picture when there's room for one */
+  [data-text='large'] .player img {
+    display: none;
+  }
+
+  [data-text='large'] .table :is(th, td) {
+    padding-inline: 3px;
+    font-stretch: 75%;
+  }
+}

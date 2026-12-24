@@ -1,0 +1,310 @@
+/* Bootstrap in this theme. Any Bootstrap component that a page uses gets its look here. */
+[data-bs-theme='dark'] {
+  --bs-body-bg: var(--bg);
+  --bs-body-color: var(--text);
+  --bs-body-font-family: var(--font);
+  --bs-secondary-color: var(--muted);
+  --bs-tertiary-bg: var(--surface-2);
+  --bs-border-color: var(--line);
+  --bs-border-radius: var(--radius);
+  --bs-border-radius-sm: var(--radius);
+  --bs-border-radius-lg: var(--radius);
+  --bs-primary: var(--red);
+  --bs-success: var(--jade);
+  --bs-danger: var(--red);
+  --bs-link-color: var(--red-text);
+  --bs-link-color-rgb: 255 133 141;
+  --bs-link-hover-color: var(--text);
+  --bs-link-hover-color-rgb: 255 235 235;
+}
+
+/* Buttons share the theme's shape */
+.btn {
+  --bs-btn-border-radius: 0;
+  --bs-btn-border-width: 0;
+  --bs-btn-padding-x: 24px;
+  --bs-btn-font-size: 1.05rem;
+  --cut: 10px;
+  min-height: 46px;
+  clip-path: var(--cut-corner);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.btn:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+  box-shadow: none;
+}
+
+.btn-primary,
+.btn-danger {
+  --bs-btn-color: var(--on-red);
+  --bs-btn-bg: var(--red);
+  --bs-btn-hover-color: var(--on-red);
+  --bs-btn-hover-bg: var(--red-hover);
+  --bs-btn-active-color: var(--on-red);
+  --bs-btn-active-bg: var(--red-hover);
+  --bs-btn-disabled-color: var(--muted);
+  --bs-btn-disabled-bg: var(--surface-2);
+}
+
+.btn-secondary {
+  --bs-btn-color: var(--text);
+  --bs-btn-bg: var(--surface-2);
+  --bs-btn-hover-color: var(--text);
+  --bs-btn-hover-bg: var(--surface-3);
+  --bs-btn-active-color: var(--text);
+  --bs-btn-active-bg: var(--surface-3);
+  --bs-btn-disabled-color: var(--muted);
+  --bs-btn-disabled-bg: var(--surface-2);
+}
+
+/* Fields */
+.form-label {
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.form-control,
+.form-select {
+  min-height: 46px;
+  background-color: var(--surface-2);
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--text);
+  background-color: var(--surface-2);
+  box-shadow: none;
+}
+
+.form-control:focus-visible,
+.form-select:focus-visible,
+.form-check-input:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: -1px;
+}
+
+.form-control::placeholder {
+  color: var(--muted);
+}
+
+.form-check-input:checked {
+  border-color: var(--jade);
+  background-color: var(--jade);
+}
+
+.form-check-input:focus {
+  border-color: var(--text);
+  box-shadow: none;
+}
+
+.form-range {
+  accent-color: var(--red);
+}
+
+.form-range::-webkit-slider-thumb {
+  border-radius: 0;
+  background: var(--red);
+}
+
+.form-range::-moz-range-thumb {
+  border-radius: 0;
+  background: var(--red);
+}
+
+/* Tabs */
+.nav-tabs {
+  --bs-nav-tabs-border-width: 0;
+  gap: 4px;
+}
+
+.nav-tabs .nav-link {
+  min-height: 46px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--muted);
+  font-size: 1rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.nav-tabs .nav-link:hover {
+  color: var(--text);
+}
+
+.nav-tabs .nav-link.active {
+  border-color: var(--red);
+  background: none;
+  color: var(--text);
+}
+
+/* Keys, tables, bars and labels */
+kbd {
+  background-color: var(--surface-2);
+  color: var(--text);
+  font-family: var(--font);
+}
+
+.table {
+  --bs-table-bg: transparent;
+  --bs-table-border-color: var(--line);
+  font-variant-numeric: tabular-nums;
+}
+
+.table > thead th {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.progress {
+  --bs-progress-height: 8px;
+  --bs-progress-bg: var(--surface-3);
+  --bs-progress-border-radius: 0;
+  --bs-progress-bar-bg: var(--gold);
+}
+
+.badge {
+  --bs-badge-border-radius: 0;
+}
+
+.alert {
+  --bs-alert-border-radius: 0;
+  --bs-alert-color: var(--text);
+  --bs-alert-bg: var(--surface-2);
+  --bs-alert-border-color: transparent;
+  border-inline-start: 4px solid var(--tone, var(--line-strong));
+}
+
+.alert-success {
+  --tone: var(--jade);
+}
+
+.alert-danger {
+  --tone: var(--red);
+}
+
+/* Menus. Bootstrap places them with transform, so they arrive with translate.
+   Fixed from the start, like the strategy that every menu asks for. Otherwise a menu measures its first place
+   from its button instead of the window, and opens in the wrong corner. */
+.dropdown-menu {
+  position: fixed;
+  --bs-dropdown-bg: var(--surface-2);
+  --bs-dropdown-border-color: var(--line-strong);
+  --bs-dropdown-link-color: var(--text);
+  --bs-dropdown-link-hover-color: var(--text);
+  --bs-dropdown-link-hover-bg: var(--surface-3);
+  --bs-dropdown-link-active-color: var(--text);
+  --bs-dropdown-link-active-bg: var(--surface-3);
+  --bs-dropdown-border-radius: var(--radius);
+  --bs-dropdown-link-disabled-color: var(--muted);
+  --bs-dropdown-item-padding-y: 9px;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.45);
+}
+
+.dropdown-menu.show {
+  animation: arrive var(--fast) var(--ease-out);
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+}
+
+/* Dialogs are cut panels */
+.modal-content {
+  --cut: 24px;
+  --bs-modal-bg: transparent;
+  --bs-modal-border-width: 0;
+  --bs-modal-header-border-color: var(--line);
+  --bs-modal-footer-border-color: var(--line);
+  isolation: isolate;
+}
+
+.modal-content::before,
+.modal-content::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--line-strong);
+  clip-path: var(--cut-corner);
+}
+
+.modal-content::after {
+  inset: 1px;
+  background: var(--surface);
+}
+
+.modal.fade .modal-dialog {
+  transform: translateY(12px) scale(0.98);
+  transition: transform var(--base) var(--ease-out);
+}
+
+.modal.show .modal-dialog {
+  transform: none;
+}
+
+.modal-backdrop {
+  --bs-backdrop-bg: var(--bg);
+  --bs-backdrop-opacity: 0.8;
+}
+
+.offcanvas-backdrop {
+  background-color: var(--bg);
+}
+
+.offcanvas-backdrop.show {
+  opacity: 0.8;
+}
+
+.offcanvas {
+  --bs-offcanvas-bg: var(--surface);
+  --bs-offcanvas-border-color: var(--line);
+  --bs-offcanvas-transition: transform 0.26s var(--ease-out);
+}
+
+/* Bootstrap's style sheet is the one for left to right */
+[dir='rtl'] .offcanvas-start {
+  right: 0;
+  left: auto;
+  border-right: 0;
+  border-left: var(--bs-offcanvas-border-width) solid var(--bs-offcanvas-border-color);
+}
+
+[dir='rtl'] .offcanvas-end {
+  right: auto;
+  left: 0;
+  border-right: var(--bs-offcanvas-border-width) solid var(--bs-offcanvas-border-color);
+  border-left: 0;
+}
+
+[dir='rtl'] .offcanvas-start:not(.show, .showing),
+[dir='rtl'] .offcanvas-start.hiding {
+  transform: translateX(100%);
+}
+
+[dir='rtl'] .offcanvas-end:not(.show, .showing),
+[dir='rtl'] .offcanvas-end.hiding {
+  transform: translateX(-100%);
+}
+
+[dir='rtl'] .modal-header .btn-close {
+  margin-right: auto;
+  margin-left: calc(-0.5 * var(--bs-modal-header-padding-x));
+}
+
+[dir='rtl'] .dropdown-menu {
+  text-align: right;
+}
+
+.btn-close:focus-visible {
+  outline: 2px solid var(--text);
+  box-shadow: none;
+}

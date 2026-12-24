@@ -16,5 +16,5 @@ receivers:
         smarthost: "SMTP_SMARTHOST"
         auth_username: "SMTP_AUTH_USERNAME"
         auth_identity: "SMTP_AUTH_IDENTITY"
-        auth_password: "SMTP_AUTH_PASSWORD"
+        auth_password_file: /run/secrets/SMTP_AUTH_PASSWORD
         send_resolved: true

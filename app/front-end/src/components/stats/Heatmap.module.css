@@ -1,0 +1,58 @@
+.week {
+  width: 100%;
+  border-spacing: 3px;
+  border-collapse: separate;
+  table-layout: fixed;
+}
+
+.week th {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 400;
+}
+
+.week tr > :first-child {
+  width: 46px;
+}
+
+.week tbody td {
+  height: 30px;
+  background: var(--surface-2);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.week td[data-step='1'] {
+  background: color-mix(in srgb, var(--jade) 32%, var(--surface-2));
+}
+
+.week td[data-step='2'] {
+  background: color-mix(in srgb, var(--jade) 58%, var(--surface-2));
+}
+
+.week td[data-step='3'],
+.week td[data-step='4'] {
+  background: var(--jade);
+  color: var(--bg);
+}
+
+.week td[data-step='4'] {
+  background: var(--jade-text);
+}
+
+@media (max-width: 575px) {
+  .week {
+    border-spacing: 2px;
+  }
+
+  .week thead th {
+    font-size: 0.7rem;
+    font-stretch: 75%;
+  }
+
+  .week tr > :first-child {
+    width: 36px;
+  }
+}

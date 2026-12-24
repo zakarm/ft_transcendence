@@ -1,0 +1,12 @@
+.meter {
+  flex: 1;
+  height: 8px;
+  background: var(--surface-3);
+}
+
+.meter span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(var(--to-end), var(--gold-dim), var(--gold));
+  transition: width 0.4s var(--ease-out);
+}

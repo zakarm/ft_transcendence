@@ -1,0 +1,197 @@
+msgid ""
+msgstr ""
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
+
+msgid "Too many wrong attempts. Try again in 15 minutes."
+msgstr "محاولات خاطئة كثيرة. أعد المحاولة بعد 15 دقيقة."
+
+msgid "Enter your 2FA code to confirm."
+msgstr "أدخل رمز التحقق بخطوتين للتأكيد."
+
+msgid "Invalid 2FA code."
+msgstr "رمز التحقق بخطوتين غير صحيح."
+
+msgid "Enter your current password to confirm."
+msgstr "أدخل كلمة المرور الحالية للتأكيد."
+
+msgid "Wrong password."
+msgstr "كلمة المرور غير صحيحة."
+
+msgid "Enter your 2FA code."
+msgstr "أدخل رمز التحقق بخطوتين."
+
+msgid "Only alphabetic characters are allowed."
+msgstr "يُسمح بالحروف اللاتينية فقط."
+
+msgid "Username or display name can only contain alphanumeric characters and underscores."
+msgstr "يمكن أن يحتوي اسم المستخدم والاسم المعروض على حروف لاتينية وأرقام ومسافات وشرطات سفلية فقط."
+
+msgid "Wrong email or password."
+msgstr "البريد الإلكتروني أو كلمة المرور غير صحيحة."
+
+msgid "Your sign-in has expired. Please sign in again."
+msgstr "انتهت صلاحية تسجيل الدخول. سجّل الدخول من جديد."
+
+msgid "No verified email on this GitHub account"
+msgstr "لا يوجد بريد إلكتروني مؤكّد في حساب GitHub هذا"
+
+#, python-format
+msgid "Failed to fetch user data from %s"
+msgstr "تعذّر الحصول على بيانات حسابك من %s"
+
+msgid "Email already exists"
+msgstr "البريد الإلكتروني مستخدَم من قبل"
+
+msgid "Token is valid"
+msgstr "الرمز صالح"
+
+msgid "User not found"
+msgstr "لم يُعثر على اللاعب"
+
+msgid "Username already exists"
+msgstr "اسم المستخدم محجوز"
+
+msgid "display_name already exists"
+msgstr "الاسم المعروض محجوز"
+
+msgid "2FA is already enabled"
+msgstr "التحقق بخطوتين مُفعّل من قبل"
+
+msgid "User does not exist"
+msgstr "هذا اللاعب غير موجود"
+
+msgid "Refresh token is required"
+msgstr "رمز التجديد مطلوب"
+
+msgid "Successfully logged out"
+msgstr "تم تسجيل الخروج"
+
+msgid "Invalid or expired refresh token"
+msgstr "رمز التجديد غير صالح أو منتهي الصلاحية"
+
+msgid "An unexpected error occurred"
+msgstr "حدث خطأ غير متوقع"
+
+msgid "No code provided"
+msgstr "لم يصل أي رمز"
+
+msgid "Invalid credentials"
+msgstr "بيانات الدخول غير صحيحة"
+
+msgid "This account was deleted"
+msgstr "حُذف هذا الحساب"
+
+msgid "Friendship blocked"
+msgstr "هذا اللاعب محظور"
+
+msgid "Friendship removed"
+msgstr "أُزيل الصديق"
+
+msgid "Friendship does not exist"
+msgstr "لستما صديقين"
+
+msgid "Waiting for the other player to accept"
+msgstr "لم يقبل اللاعب الآخر الطلب بعد"
+
+msgid "Friendship already accepted"
+msgstr "أنتما صديقان من قبل"
+
+msgid "Friendship accepted"
+msgstr "قُبل طلب الصداقة"
+
+msgid "You can't add yourself as a friend"
+msgstr "لا يمكنك إضافة نفسك صديقًا"
+
+msgid "Friendship already exists"
+msgstr "يوجد طلب صداقة بينكما من قبل"
+
+msgid "Friendship Added"
+msgstr "أُرسل طلب الصداقة"
+
+msgid "Friend already blocked"
+msgstr "هذا اللاعب محظور من قبل"
+
+msgid "Friend blocked"
+msgstr "حُظر اللاعب"
+
+msgid "Friend is not blocked"
+msgstr "هذا اللاعب غير محظور"
+
+msgid "Friend unblocked"
+msgstr "رُفع الحظر عن اللاعب"
+
+msgid "Notifications cleared"
+msgstr "مُسحت الإشعارات"
+
+msgid "You do not have permission to delete this notification"
+msgstr "لا يمكنك حذف هذا الإشعار"
+
+msgid "Notification deleted"
+msgstr "حُذف الإشعار"
+
+msgid "Notification does not exist"
+msgstr "هذا الإشعار غير موجود"
+
+msgid "Choose a friend to invite."
+msgstr "اختر صديقًا لدعوته."
+
+msgid "Four players can only play online or against computers."
+msgstr "اللعب بأربعة لاعبين متاح عبر الإنترنت أو ضد الحاسوب فقط."
+
+msgid "Air hockey can't be played by two people on one device."
+msgstr "لا يمكن لشخصين لعب الهوكي الهوائي على جهاز واحد."
+
+msgid "Choose a direction."
+msgstr "اختر اتجاهًا."
+
+msgid "Match not found"
+msgstr "لم يُعثر على المباراة"
+
+msgid "You can only invite friends"
+msgstr "يمكنك دعوة الأصدقاء فقط"
+
+msgid "Too many matches are running. Try again in a minute."
+msgstr "مباريات كثيرة جارية الآن. أعد المحاولة بعد دقيقة."
+
+msgid "A part of the game can't be reached right now. Try again in a minute."
+msgstr "تعذّر الوصول إلى جزء من اللعبة الآن. أعد المحاولة بعد دقيقة."
+
+msgid "This can't be done now"
+msgstr "لا يمكن فعل ذلك الآن"
+
+msgid "Tournament with this name already exists."
+msgstr "توجد بطولة بهذا الاسم."
+
+msgid "Game difficulty accept only [0, 1, 2] values."
+msgstr "يجب أن تكون الصعوبة 0 أو 1 أو 2."
+
+msgid "User with this email already exists."
+msgstr "البريد الإلكتروني مستخدَم من قبل."
+
+msgid "This username is already taken."
+msgstr "اسم المستخدم محجوز."
+
+msgid "This display name is already taken."
+msgstr "الاسم المعروض محجوز."
+
+msgid "Scan the QR code before enabling 2FA."
+msgstr "امسح رمز QR قبل تفعيل التحقق بخطوتين."
+
+msgid "This field may not be blank."
+msgstr "لا يمكن ترك هذا الحقل فارغًا."
+
+msgid "Tournament created"
+msgstr "أُنشئت البطولة"
+
+msgid "Settings updated"
+msgstr "حُفظت الإعدادات"
+
+msgid "This is not your username."
+msgstr "هذا ليس اسم المستخدم الخاص بك."
+
+msgid "Finish your match or tournament first."
+msgstr "أنهِ مباراتك أو بطولتك أولًا."

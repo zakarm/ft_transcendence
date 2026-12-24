@@ -1,0 +1,85 @@
+name: Back-end tests
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  back-end-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      postgres:
+        # Same major version as app/data-base/Dockerfile
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: tests
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 2s
+          --health-retries 30
+
+    env:
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: postgres
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: tests
+      CHANNEL_LAYER: memory
+      HOST_IP: localhost
+      FRONTEND_HOST: https://localhost
+
+    defaults:
+      run:
+        working-directory: app/back-end
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: app/back-end/tools/configs/requirements*.txt
+
+      - name: Install dependencies
+        run: pip install -r tools/configs/requirements.txt -r tools/configs/requirements-tests.txt
+
+      - name: Check for missing migrations
+        run: python manage.py makemigrations --check --dry-run
+
+      - name: Run the tests
+        run: python manage.py test --parallel auto
+
+  smart-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    defaults:
+      run:
+        working-directory: app/back-end/blockchain/compiler
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Compile the contract
+        run: npm ci && npm run build
+
+      - name: Check that the committed build is of this source
+        run: git diff --exit-code ../contracts

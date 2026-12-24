@@ -1,0 +1,72 @@
+name: Firewall and Vault
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  firewall:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # No passwords here: Vault creates them
+      - name: Write the settings
+        run: |
+          cat > .env <<END
+          POSTGRES_HOST=data-base
+          POSTGRES_PORT=5432
+          POSTGRES_DB=pong
+          POSTGRES_USER=pong
+          DJANGO_SETTINGS_MODULE=ft_transcendence.settings
+          DJANGO_SUPERUSER_USERNAME=admin
+          DJANGO_SUPERUSER_EMAIL=admin@example.com
+          HOST_IP=localhost
+          FRONTEND_HOST=https://localhost
+          GITHUB_CLIENT_SECRET=moved-to-vault
+          MEM_LIMIT=1g
+          END
+          cat > app/front-end/.env <<END
+          NEXT_PUBLIC_BACKEND_HOST=https://localhost
+          NEXT_PUBLIC_BACKEND_WS_HOST=wss://localhost
+          END
+          # GitHub's machine already uses port 443. Docker Compose adds this file by itself.
+          cat > docker-compose.override.yml <<END
+          services:
+            nginx:
+              ports: !override ['8443:8443']
+          END
+
+      - name: Start the site
+        run: |
+          make create-data-dir
+          docker compose up -d --build nginx front-end accounts social games statistics redis
+          for _ in $(seq 60); do
+            curl -fsk https://localhost:8443/api/health && curl -fsk -o /dev/null https://localhost:8443/ && exit 0
+            sleep 3
+          done
+          exit 1
+
+      - name: Check that the secrets moved to Vault
+        run: |
+          grep -x 'GITHUB_CLIENT_SECRET=' .env
+          [ "$(make -s secret-show name=GITHUB_CLIENT_SECRET | tail -n 1)" = moved-to-vault ]
+
+      - name: Use what takes several services of the back end
+        run: python3 services/nginx/tests/check_services.py https://localhost:8443
+
+      # Last, because it uses up the tries that sign-in allows in a minute
+      - name: Send attacks and normal requests
+        run: python3 services/nginx/tests/check_firewall.py https://localhost:8443
+
+      - name: Show the logs
+        if: failure()
+        run: docker compose logs --tail 60

@@ -1,0 +1,60 @@
+.seats {
+  display: flex;
+  justify-content: center;
+  gap: clamp(12px, 3vw, 44px);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.seats li {
+  display: flex;
+  flex: 0 1 150px;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.seats strong,
+.seats span {
+  max-width: 100%;
+}
+
+.crest,
+.empty i {
+  --size: clamp(64px, 11vw, 132px);
+}
+
+.empty {
+  color: var(--muted);
+}
+
+.empty i {
+  width: var(--size);
+  aspect-ratio: 9 / 10;
+  background: var(--surface-2);
+  clip-path: var(--hexagon);
+  animation: wait 1.8s ease-in-out infinite;
+}
+
+/* One after the other, like a wave */
+.empty + .empty i {
+  animation-delay: 0.2s;
+}
+
+.empty + .empty + .empty i {
+  animation-delay: 0.4s;
+}
+
+.ready strong {
+  color: var(--jade);
+}
+
+@keyframes wait {
+  50% {
+    background: var(--surface-3);
+    transform: scale(0.94);
+  }
+}

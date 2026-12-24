@@ -1,0 +1,10 @@
+:where(.emblem) {
+  --size: 72px;
+}
+
+.emblem {
+  display: block;
+  flex: none;
+  width: var(--size);
+  height: calc(var(--size) * 1.05);
+}

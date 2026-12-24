@@ -1,0 +1,113 @@
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2.05fr) minmax(0, 1fr);
+  gap: var(--gap);
+  margin-top: var(--gap);
+}
+
+.aside {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.form {
+  display: flex;
+  align-items: stretch;
+  gap: 20px;
+  margin-top: 12px;
+}
+
+.form dl {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  width: 134px;
+  margin: 0;
+}
+
+.form dt {
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+.form dd {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 750;
+  line-height: calc(1.2 * var(--tall));
+  white-space: nowrap;
+}
+
+.badges {
+  padding: 26px;
+}
+
+.badges ul {
+  display: grid;
+  gap: 16px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.badges li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.badges img {
+  flex: none;
+  object-fit: contain;
+}
+
+.badges b {
+  display: block;
+  font-weight: 700;
+}
+
+.badges small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.subtitle {
+  margin: 24px 0 14px;
+  font-size: 1rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+@media (max-width: 1279px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .badges ul {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .form {
+    flex-direction: column;
+  }
+
+  .form dl {
+    flex-flow: row wrap;
+    gap: 10px 20px;
+    width: auto;
+  }
+
+  .form dd {
+    font-size: 1.35rem;
+  }
+
+  .badges ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

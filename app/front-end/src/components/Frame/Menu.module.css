@@ -1,0 +1,126 @@
+.column ul,
+.bar ul {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.column ul {
+  display: grid;
+  gap: 6px;
+}
+
+.column a,
+.bar a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  text-decoration: none;
+  transition:
+    background-color var(--fast) ease,
+    color var(--fast) ease;
+}
+
+.column a {
+  gap: 15px;
+  min-height: 50px;
+  padding: 0 14px;
+  font-size: 1.05rem;
+  font-weight: 650;
+  text-transform: uppercase;
+}
+
+.column svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+
+.column a:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.column a[aria-current] {
+  background: linear-gradient(var(--to-end), rgb(255 71 85 / 0.38), rgb(255 71 85 / 0.08) 75%, transparent);
+  box-shadow: inset calc(3px * var(--flip)) 0 0 var(--red);
+  color: var(--text);
+}
+
+/* A stone set in the edge of the menu, beside the page that is open */
+.column a[aria-current]::after {
+  content: '';
+  position: absolute;
+  inset-inline-end: -17.5px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--gold);
+  background: var(--bg);
+  transform: rotate(45deg);
+}
+
+.bar ul {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.bar a {
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  height: 64px;
+  font-size: min(0.78rem, 3.2vw);
+  font-stretch: 80%;
+  font-weight: 600;
+}
+
+.bar svg {
+  width: 23px;
+  height: 23px;
+}
+
+.bar a[aria-current] {
+  background: linear-gradient(rgb(255 71 85 / 0.28), transparent);
+  box-shadow: inset 0 3px var(--red);
+  color: var(--text);
+}
+
+.bar a:focus-visible {
+  outline-offset: -3px;
+}
+
+/* Only the icons, between a phone and a wide screen */
+@media (max-width: 1279px) {
+  .column a {
+    justify-content: center;
+    padding: 0;
+  }
+
+  .column span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .column a[aria-current]::after {
+    inset-inline-end: -6px;
+  }
+
+  .column svg {
+    width: 25px;
+    height: 25px;
+  }
+}
+
+@media (max-height: 480px) {
+  .column ul {
+    gap: 0;
+  }
+
+  .column a {
+    min-height: 44px;
+  }
+}

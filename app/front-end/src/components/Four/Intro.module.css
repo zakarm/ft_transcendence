@@ -1,0 +1,161 @@
+/* Four slabs with slanted cuts, like the two of a match for two */
+.screen {
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.players {
+  --lean: 5vw;
+  display: flex;
+  height: 100%;
+  margin: 0 calc(-0.5 * var(--lean));
+  padding: 0;
+  list-style: none;
+}
+
+.players li {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  margin-right: calc(6px - var(--lean));
+  overflow: hidden;
+  background: var(--color);
+  clip-path: polygon(var(--lean) 0, 100% 0, calc(100% - var(--lean)) 100%, 0 100%);
+  animation: drop 0.45s calc(var(--index) * 70ms) var(--ease-out) both;
+}
+
+.players li:nth-child(even) {
+  animation-name: rise;
+}
+
+.players li:last-child {
+  margin-right: 0;
+}
+
+.players .plain {
+  background: var(--surface-2);
+}
+
+.portrait {
+  position: absolute;
+  bottom: 14vh;
+  left: 50%;
+  width: max(34vw, 62vh);
+  max-width: none;
+  aspect-ratio: 1;
+  object-fit: cover;
+  mask-image: linear-gradient(to top, transparent, #000 14%);
+  translate: -50% 0;
+}
+
+.who {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 110px calc(var(--lean) + 10px) clamp(24px, 6vh, 60px);
+  border-bottom: 10px solid var(--seat);
+  background: linear-gradient(transparent, rgb(13 13 23 / 0.9) 55%);
+}
+
+.name {
+  display: block;
+  overflow: hidden;
+  font-size: clamp(1.6rem, 3.1vw, 3.4rem);
+  font-stretch: 75%;
+  font-weight: 900;
+  line-height: calc(1 * var(--tall));
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.standing {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin-top: 6px;
+  color: var(--honor);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.arena {
+  position: absolute;
+  top: clamp(20px, 4vh, 40px);
+  left: 50%;
+  width: max-content;
+  max-width: 90vw;
+  margin: 0;
+  padding: 10px 34px;
+  background: var(--bg);
+  clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 14px 100%, 0 50%);
+  text-align: center;
+  translate: -50% 0;
+}
+
+.arena strong {
+  display: block;
+  font-size: 1.3rem;
+  line-height: 1.2;
+}
+
+.arena span {
+  color: var(--soft);
+  font-size: 0.95rem;
+}
+
+@keyframes drop {
+  from {
+    transform: translateY(-100%);
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+/* On a phone the slabs lie on top of each other */
+@media (max-aspect-ratio: 1/1) {
+  .players {
+    --lean: 5vw;
+    flex-direction: column;
+    height: calc(100% - 104px);
+    margin: 0;
+  }
+
+  .players li {
+    margin: 0 0 calc(6px - var(--lean));
+    clip-path: polygon(0 var(--lean), 100% 0, 100% calc(100% - var(--lean)), 0 100%);
+  }
+
+  .portrait {
+    bottom: auto;
+    top: 50%;
+    left: 74%;
+    width: 60vw;
+    mask-image: linear-gradient(90deg, transparent, #000 30%);
+    translate: -50% -42%;
+  }
+
+  .who {
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: var(--lean) 40% var(--lean) 20px;
+    border: 0;
+    border-left: 8px solid var(--seat);
+    background: linear-gradient(90deg, rgb(13 13 23 / 0.85) 40%, transparent);
+  }
+
+  .arena {
+    top: auto;
+    bottom: 12px;
+  }
+}

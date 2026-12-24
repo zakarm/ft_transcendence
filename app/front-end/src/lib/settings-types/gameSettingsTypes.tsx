@@ -10,6 +10,8 @@ interface UserInfoTypes {
   country: string;
   city: string;
   image_url: string;
+  quote: string;
+  intro: string;
   new_password: string;
   repeat_password: string;
   is_2fa_enabled: boolean;

@@ -11,7 +11,7 @@ RUN openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
 
 RUN chmod 666 /etc/grafana/certs/*
 
-FROM grafana/grafana:latest
+FROM grafana/grafana:13.4.1
 
 COPY --from=builder /etc/grafana/certs /etc/grafana/certs
 

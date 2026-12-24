@@ -1,0 +1,10 @@
+{
+  "index_patterns": ["ft-logs-*"],
+  "priority": 500,
+  "template": {
+    "settings": {
+      "index.lifecycle.name": "ft-logs-retention",
+      "index.number_of_replicas": 0
+    }
+  }
+}

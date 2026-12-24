@@ -1,0 +1,153 @@
+/* The word, on a slanted band in the color of the character */
+.banner {
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: rgb(13 13 23 / 0.8);
+}
+
+.band {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 54vh;
+  background: var(--color, var(--surface-3));
+  clip-path: polygon(0 16%, 100% 0, 100% 84%, 0 100%);
+  animation: sweep 0.35s var(--ease-out);
+}
+
+.band p {
+  margin: 0;
+  color: var(--text);
+  font-size: min(25vw, 52vh);
+  font-stretch: 75%;
+  font-weight: 900;
+  line-height: calc(0.8 * var(--tall));
+  text-transform: uppercase;
+  white-space: nowrap;
+  animation: land 0.45s 0.12s var(--ease-out) both;
+}
+
+.band .long {
+  max-width: 94vw;
+  overflow: hidden;
+  font-size: min(11vw, 40vh);
+  text-overflow: ellipsis;
+}
+
+.lost .band {
+  background: var(--surface-2);
+}
+
+.lost .band p,
+.lost .word {
+  color: var(--red);
+}
+
+.word {
+  color: var(--red);
+}
+
+.word {
+  margin: 0;
+  color: var(--jade);
+  font-size: clamp(4.4rem, min(11vw, 22vh), 12rem);
+  font-stretch: 75%;
+  font-weight: 900;
+  line-height: calc(0.8 * var(--tall));
+  text-transform: uppercase;
+}
+
+.word.long {
+  font-size: clamp(3rem, 6vw, 6rem);
+  line-height: calc(0.95 * var(--tall));
+  overflow-wrap: anywhere;
+}
+
+.score {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 0;
+  line-height: calc(1.35 * var(--tall));
+}
+
+.score b {
+  font-size: 4rem;
+  font-stretch: 75%;
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+  line-height: calc(1 * var(--tall));
+  white-space: nowrap;
+}
+
+.score small {
+  display: block;
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+.note {
+  margin: 0;
+  color: var(--muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+@keyframes sweep {
+  from {
+    transform: translateX(calc(-100% * var(--flip)));
+  }
+}
+
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .word {
+    font-size: clamp(3.8rem, 20vw, 9rem);
+  }
+
+  .word.long {
+    font-size: clamp(2.6rem, 12vw, 6rem);
+  }
+
+  .score b {
+    font-size: 2.9rem;
+  }
+
+  .actions > :global(.hero) {
+    width: 100%;
+  }
+
+  .actions > :global(.quiet) {
+    flex: 1 1 40%;
+  }
+}
+
+/* A phone on its side */
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) {
+  .word {
+    font-size: 3.4rem;
+  }
+
+  .word.long {
+    font-size: 2.2rem;
+  }
+
+  .score b {
+    font-size: 2.4rem;
+  }
+}

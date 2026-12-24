@@ -1,0 +1,44 @@
+# The door of a codespace. GitHub's forwarding brings the certificate, and changes the Host and Origin
+# of requests to localhost. The services expect their public address there, so put it back.
+{
+	servers {
+		trusted_proxies static private_ranges
+		trusted_proxies_strict
+	}
+}
+
+(service) {
+	reverse_proxy https://{args[0]} {
+		header_up Host {args[1]}
+		header_up Origin "^https?://localhost(:[0-9]+)?$" "https://{args[1]}"
+		header_up X-Forwarded-For {client_ip}
+		transport http {
+			tls_insecure_skip_verify # They sign their own certificates, inside Docker
+		}
+	}
+}
+
+http://:8000 {
+	import service nginx:8443 {$GAME_DOMAIN}
+}
+
+http://:8001 {
+	import service grafana:3002 {$GRAFANA_DOMAIN}
+}
+
+http://:8002 {
+	import service kibana:5601 {$KIBANA_DOMAIN}
+}
+
+http://:8003 {
+	import service prometheus:9090 {$PROMETHEUS_DOMAIN}
+}
+
+# These two have no password. Only the visibility of their ports, private to the owner, protects them.
+http://:8004 {
+	reverse_proxy alertmanager:9093
+}
+
+http://:8005 {
+	reverse_proxy cadvisor:9092
+}

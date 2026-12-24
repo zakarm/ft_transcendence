@@ -1,0 +1,184 @@
+.energy {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.energy:last-child {
+  flex-direction: row-reverse;
+}
+
+.attack {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 12px 5px;
+  border: 0;
+  background: rgb(22 22 37 / 0.92);
+  color: var(--muted);
+  font-stretch: 75%;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.attack kbd {
+  padding: 0 6px;
+  border: 1px solid currentcolor;
+  border-radius: var(--radius);
+  background: none;
+  color: inherit;
+  font-family: var(--font);
+  font-size: 0.75rem;
+}
+
+.ready {
+  color: var(--power);
+}
+
+.mine.ready {
+  background: var(--power);
+  color: var(--bg);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.charge {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  gap: 2px;
+  height: 5px;
+}
+
+.charge i {
+  flex: 1;
+  background: var(--surface-3);
+}
+
+.charge i[data-on] {
+  background: var(--power);
+}
+
+.effects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.energy:last-child .effects {
+  justify-content: flex-end;
+}
+
+.effects li {
+  padding: 3px 8px;
+  border-left: 3px solid var(--power);
+  background: rgb(22 22 37 / 0.92);
+  color: var(--power);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+@media (max-width: 575px) {
+  .attack {
+    padding: 0 8px 5px;
+  }
+
+  .name {
+    font-size: 0.85rem;
+  }
+}
+
+/* On a touch screen, the attack sits between the buttons that move the paddle */
+@media (pointer: coarse) {
+  .attack kbd {
+    display: none;
+  }
+
+  .floats {
+    position: fixed;
+    bottom: calc(84px + env(safe-area-inset-bottom));
+    z-index: 3;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    width: 116px;
+    height: 58px;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* The frame's bars at the sides are not part of the match */
+  .center {
+    left: calc(50% + (var(--frame-left) - var(--frame-right)) / 2);
+    translate: -50% 0;
+  }
+
+  .left,
+  .right {
+    bottom: calc(var(--attack-bottom, 100px) + env(safe-area-inset-bottom));
+    flex-direction: row;
+    gap: 8px;
+    width: 148px;
+    height: 44px;
+  }
+
+  .left {
+    left: calc(var(--frame-left) + 16px);
+  }
+
+  .right {
+    right: calc(var(--frame-right) + 16px);
+  }
+}
+
+/* A phone on its side has no room under the table, so the attack goes above the buttons in the corners */
+@media (pointer: coarse) and (max-height: 480px) and (min-aspect-ratio: 1/1) {
+  .center,
+  .left,
+  .right {
+    flex-direction: row;
+    gap: 6px;
+    width: 116px;
+    height: 40px;
+    padding: 0 6px 5px;
+  }
+
+  .center {
+    bottom: 108px;
+    left: calc(var(--frame-left) + 12px);
+    translate: none;
+  }
+
+  .left,
+  .right {
+    bottom: 156px;
+    width: 92px;
+  }
+
+  .left svg,
+  .right svg {
+    display: none;
+  }
+
+  .left {
+    left: calc(var(--frame-left) + 12px);
+  }
+
+  .right {
+    right: calc(var(--frame-right) + 12px);
+  }
+
+  .name {
+    font-size: 0.8rem;
+  }
+}

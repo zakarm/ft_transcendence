@@ -8,7 +8,7 @@ datasources:
     basicAuth: true
     basicAuthUser: prometheus
     secureJsonData:
-      basicAuthPassword: ${PROMETHEUS_PASSWORD}
+      basicAuthPassword: $__file{/run/secrets/PROMETHEUS_PASSWORD}
     withCredentials: false
     isDefault: true
     editable: true

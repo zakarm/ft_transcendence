@@ -1,0 +1,112 @@
+.head {
+  justify-content: flex-start;
+}
+
+.status:not(:global(.win), :global(.loss)) {
+  background: var(--surface-3);
+}
+
+.note {
+  max-width: 75ch;
+  margin: 0;
+  color: var(--soft);
+}
+
+.subtitle {
+  margin: 18px 0 6px;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+.changed {
+  padding: 0;
+  margin: 0;
+  color: var(--red-text);
+  font-weight: 700;
+  list-style: none;
+}
+
+.details {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px 20px;
+  margin: 20px 0 0;
+}
+
+.details dt,
+.hashes dt {
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+.details dd,
+.hashes dd {
+  margin: 0;
+}
+
+.details dd {
+  font-weight: 700;
+}
+
+.long {
+  grid-column: 1 / -1;
+}
+
+.details code,
+.hashes code {
+  color: var(--text);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.details a {
+  color: inherit;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 4px;
+}
+
+.details a:hover code {
+  color: var(--red-text);
+}
+
+.players {
+  margin-top: 20px;
+}
+
+.players summary {
+  width: fit-content;
+  padding: 10px 0;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.players summary:hover {
+  color: var(--red-text);
+}
+
+.hashes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 14px 20px;
+  margin: 16px 0 0;
+}
+
+.hashes dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+
+.hashes dd > span:not(:global(.result)) {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+@media (max-width: 575px) {
+  .details {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

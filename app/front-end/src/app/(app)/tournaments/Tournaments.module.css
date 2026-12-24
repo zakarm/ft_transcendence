@@ -1,0 +1,142 @@
+.page {
+  display: grid;
+  gap: var(--gap);
+}
+
+.title {
+  font-size: clamp(2.4rem, 1.6rem + 2.4vw, 3.6rem);
+  font-stretch: 75%;
+  line-height: calc(0.92 * var(--tall));
+}
+
+/* The second line, in red */
+.title span:last-child {
+  display: block;
+  color: var(--red);
+}
+
+.lead {
+  max-width: 44ch;
+  margin: 14px 0 18px;
+  color: var(--soft);
+}
+
+.bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 250px;
+  align-items: end;
+  gap: 18px;
+}
+
+.live {
+  scroll-margin: 20px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: var(--gap);
+}
+
+.create {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  min-height: 268px;
+  padding: 20px;
+  border: 2px dashed var(--line-strong);
+  background: rgb(22 22 37 / 0.6);
+  text-align: center;
+  transition: background-color var(--fast) ease;
+}
+
+.create:hover {
+  background: var(--surface-2);
+}
+
+.create svg {
+  color: var(--gold);
+  font-size: 2.4rem;
+}
+
+.create strong {
+  font-size: 1.15rem;
+  text-transform: uppercase;
+}
+
+.create span {
+  color: var(--muted);
+}
+
+.cups {
+  display: flex;
+  flex-direction: column;
+  padding: 24px 26px;
+}
+
+.cups dl {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-evenly;
+  gap: 8px;
+  margin: 12px 0 0;
+}
+
+.cups dl > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.cups dt {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.cups dd {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 750;
+  line-height: calc(1.2 * var(--tall));
+}
+
+.cups dl > :last-child {
+  color: var(--honor);
+}
+
+.cups dl > :last-child dt {
+  color: inherit;
+}
+
+.cups dl > :last-child dd {
+  font-size: 2rem;
+}
+
+.form {
+  display: grid;
+  gap: 16px;
+  padding: 24px;
+}
+
+.form p {
+  margin: 0;
+  color: var(--muted);
+}
+
+@media (max-width: 767px) {
+  .page {
+    gap: 14px;
+    padding-top: 22px;
+  }
+
+  .bar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .create {
+    min-height: 130px;
+  }
+}

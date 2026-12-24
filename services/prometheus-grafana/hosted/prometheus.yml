@@ -1,0 +1,30 @@
+# BACKEND_HOST and BACKEND_SCHEME are filled in by start.sh.
+global:
+  scrape_interval: 30s
+
+rule_files:
+  - ./alert_rules.yml
+
+scrape_configs:
+  - job_name: django
+    scheme: BACKEND_SCHEME
+    scrape_timeout: 20s
+    authorization:
+      credentials_file: /tmp/metrics_token
+    static_configs:
+      - targets: ['BACKEND_HOST']
+        labels:
+          app: ft_transcendence
+  - job_name: redis
+    static_configs:
+      - targets: ['localhost:9121']
+        labels:
+          instance: redis
+          namespace: ft_transcendence
+  - job_name: postgres
+    static_configs:
+      - targets: ['localhost:9187']
+        labels:
+          instance: postgres
+          release: ft_transcendence
+          kubernetes_namespace: ft_transcendence

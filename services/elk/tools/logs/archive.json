@@ -1,0 +1,7 @@
+{
+  "schedule": "0 0 */4 * * ?",
+  "name": "<ft-logs-{now/d}>",
+  "repository": "ft-logs-archive",
+  "config": { "indices": ["ft-logs-*"], "include_global_state": false },
+  "retention": { "expire_after": "30d", "min_count": 1, "max_count": 200 }
+}

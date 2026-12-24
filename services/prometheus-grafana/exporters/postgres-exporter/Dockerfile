@@ -1,1 +1,1 @@
-FROM wrouesnel/postgres_exporter:latest
+FROM prometheuscommunity/postgres-exporter:v0.21.1
