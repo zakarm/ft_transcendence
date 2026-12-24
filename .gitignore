@@ -1,9 +1,17 @@
-venv
+# Dependencies and generated output at any depth
+node_modules/
+.next/
+coverage/
+*.tsbuildinfo
 venv/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.cache/
 
-.DS_Store
-
-# Environment files with secrets
+# Local configuration and credentials
 .env
 .env.*
 !.env.example
+.DS_Store
