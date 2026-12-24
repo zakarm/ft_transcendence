@@ -7,5 +7,10 @@
   },
   "devDependencies": {
     "solc": "0.8.39"
+  },
+  "overrides": {
+    "solc": {
+      "tmp": "0.2.7"
+    }
   }
 }

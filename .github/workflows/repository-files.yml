@@ -1,0 +1,20 @@
+name: Repository files
+on: pull_request
+
+permissions:
+  contents: read
+
+jobs:
+  check-files:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check every commit in the pull request
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: python3 .github/check_files.py "$BASE" "$HEAD"
